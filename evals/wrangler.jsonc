@@ -1,0 +1,8 @@
+{
+  // Worker used only locally to measure AI card quality. Do not deploy.
+  "name": "flashcard-maker-eval",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  // Workers AI has no local version: every call uses neurons of the account signed in to wrangler.
+  "ai": { "binding": "AI", "remote": true }
+}

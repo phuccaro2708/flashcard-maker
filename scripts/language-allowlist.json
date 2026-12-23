@@ -1,0 +1,117 @@
+{
+  "scripts/check-language.mjs": [
+    "// Letters with the marks Vietnamese uses; â, ê, é and the like also catch other languages, which is intended."
+  ],
+  "src/server/routes/ai.test.ts": [
+    "const utf8Over = await u.make({ text: 'ệ'.repeat(90_000) })"
+  ],
+  "src/shared/aiCards.test.ts": [
+    "const source = 'Quang hợp là quá trình\\nthực vật “tạo ra”  chất hữu cơ.'",
+    "expect(isQuoteInSource('quá trình thực vật \"tạo ra\" chất hữu cơ'.normalize('NFD'), source)).toBe(true)",
+    "expect(isQuoteInSource('cái bán học', 'cái bàn học')).toBe(false)",
+    "const header = (n: number) => `Sinh học 10 – Chương 2 trang ${n}`",
+    "'Ti thể tạo ra năng lượng cho tế bào, và quá trình này cần',",
+    "'oxy từ không khí. Lục lạp có ở tế bào thực vật.',",
+    "'Đường phân diễn ra ở bào tương.',",
+    "expect(isQuoteInSource('quá trình này cần oxy từ không khí.', source)).toBe(true)",
+    "expect(isQuoteInSource('Ti thể tạo ra năng lượng cho tế bào'.normalize('NFD'), source)).toBe(true)",
+    "expect(isQuoteInSource('Ti thể tạo ra năng lượng cho tế bào', source.normalize('NFD'))).toBe(true)",
+    "expect(isQuoteInSource('Ti thể tạo ra năng lượng cho tế báo', source)).toBe(false)",
+    "expect(isQuoteInSource('Lục lạp tạo ra năng lượng cho tế bào', source)).toBe(false)"
+  ],
+  "src/shared/answer.test.ts": [
+    "['bàn'.normalize('NFD'), 'bàn'.normalize('NFC'), 'correct'],",
+    "['bàn', 'bán', 'wrong'],",
+    "['duong cao tốc', 'đường cao tốc', 'wrong'],",
+    "['trường hơp', 'trường hợp', 'wrong'],"
+  ],
+  "src/shared/answer.ts": [
+    "// A wrong diacritic (\"bàn\"/\"bán\", \"ano\"/\"año\") changes the meaning; it is not a typo.",
+    ".replace(/đ/g, 'd')"
+  ],
+  "src/shared/backup.test.ts": [
+    "const card = { id: newId(), deckId, front: 'bàn', back: 'table', createdAt: now, updatedAt: now }",
+    "decks: [{ id: deckId, name: 'Tiếng Việt', createdAt: now, updatedAt: now }],"
+  ],
+  "src/shared/import.test.ts": [
+    "expect(pairs('﻿bàn\\ttable\\r\\nbán\\tto sell\\r\\n')).toEqual([",
+    "['bàn', 'table'],",
+    "['bán', 'to sell'],",
+    "const result = parseCards('front,back,tags\\nhello,xin chào,greeting\\nbye,tạm biệt,')",
+    "expect(result.cards.map((c) => c.back)).toEqual(['xin chào', 'tạm biệt'])",
+    "const result = parseCards('{{c1::Paris}}, France\\ncat,con mèo\\nQ :: A\\n{{c1:: }} x')",
+    "{ front: 'cat', back: 'con mèo' },",
+    "expect(pairs('scope\\ta :: b\\ncat\\tcon mèo')).toEqual([",
+    "['cat', 'con mèo'],",
+    "expect(pairs('Mitochondria\\tTi thể, nơi tạo năng lượng\\nHepatitis B::Bloodborne liver virus\\nATP::Adenosine triphosphate')).toEqual([",
+    "['Mitochondria', 'Ti thể, nơi tạo năng lượng'],",
+    "expect(pairs('A :: 1\\nB :: 2\\ncat\\tcon mèo\\nC::3')).toEqual([",
+    "['cat', 'con mèo'],",
+    "expect(pairs('<i>H₂O</i><br/>Nước<br>water')).toEqual([['H₂O', 'Nước\\nwater']])"
+  ],
+  "src/shared/pdfText.test.ts": [
+    "const result = joinPages(['Ti thể  tạo ra \\t năng lượng.\\n\\n\\n\\nHết', '7', '', 'Ribosome tổng hợp protein.'], 5)",
+    "expect(result.text).toBe('Ti thể tạo ra năng lượng.\\n\\nHết\\n\\nRibosome tổng hợp protein.')",
+    "const page = `Tế bào là đơn vị${String.fromCharCode(0, 2)} cơ bản`",
+    "expect(joinPages([page.normalize('NFD')], 1).text).toBe('Tế bào là đơn vị cơ bản'.normalize('NFC'))"
+  ],
+  "src/shared/practice.test.ts": [
+    "card('vn', 'Vietnam', 'Hà Nội'),"
+  ],
+  "src/shared/question.test.ts": [
+    "card('Vietnam', 'Hà Nội'),"
+  ],
+  "tests/e2e/ai.spec.ts": [
+    "'Ti thể tạo ra năng lượng cho tế bào, và quá trình này cần một lượng lớn',",
+    "'oxy từ không khí. Đường phân diễn ra ở bào tương của tế bào.',",
+    "'Lục lạp chỉ có ở tế bào thực vật và một số loài tảo sống dưới nước.',",
+    ".map((b, i) => `<section style=\"break-after:page\"><p>Sinh học 10 – trang ${i + 1}</p><p style=\"width:260px\">${b}</p></section>`)",
+    "{ front: 'Cần gì?', back: 'Oxy', quote: 'quá trình này cần một lượng lớn oxy từ không khí.' },",
+    "{ front: 'Ở đâu?', back: 'Tế bào thực vật', quote: 'Lục lạp chỉ có ở tế bào thực vật và một số loài tảo' },",
+    "{ front: 'Bịa?', back: 'Đúng', quote: 'Ti thể chỉ có ở tế bào thực vật.' },",
+    "await expect(notes(page)).toHaveValue(/Đường phân/)",
+    "await expect(cardItem(page, 'Bịa?').getByText('Not verified')).toBeVisible()",
+    "expect(sent[0]!.text).not.toContain('Sinh học 10')"
+  ],
+  "tests/e2e/backup.spec.ts": [
+    "await createDeck(page, 'Tiếng Việt')",
+    "await addCard(page, 'bàn', 'table')"
+  ],
+  "tests/e2e/pdf.spec.ts": [
+    "`<section style=\"break-after:page\"><h1>Chương ${String.fromCharCode(65 + i)}</h1>${'<p>Ti thể tạo ra năng lượng cho tế bào, đường phố rộng.</p>'.repeat(25)}</section>`,",
+    "await expect(notes(page)).toHaveValue(/My own notes[\\s\\S]*Chương A\\n[\\s\\S]*Ti thể tạo ra năng lượng[\\s\\S]*Chương T\\n/)",
+    "await expect(notes(page)).not.toHaveValue(/Chương T/)",
+    "await expect(notes(page)).toHaveValue(/My own notes[\\s\\S]*Chương C\\n[\\s\\S]*Chương D\\n/)"
+  ],
+  "tests/e2e/polish.spec.ts": [
+    ".fill('Mitochondria\\tTi thể\\nHepatitis B::Bloodborne liver virus\\n<b>ATP</b><br>Adenosine triphosphate')",
+    "await addCard(page, 'cat', 'con mèo')",
+    "await addCard(page, 'Hô hấp tế bào', 'Ti thể tạo ra năng lượng cho tế bào qua đường phân và chu trình Krebs. '.repeat(12))"
+  ],
+  "tests/e2e/questions.spec.ts": [
+    "await importCards(page, 'Energy :: mitochondria\\nCapital of Vietnam :: Hà Nội\\nBig :: large\\nColor :: red', 4)",
+    "await expect(page.getByText('Hà Nội')).toBeVisible()"
+  ],
+  "tests/e2e/speech.spec.ts": [
+    "await addCard(page, 'table', 'cái bàn')",
+    "await addCard(page, 'chair', 'cái ghế')",
+    "const back = front === 'table' ? 'cái bàn' : 'cái ghế'",
+    "await addCard(page, 'dog', 'con chó')",
+    "await expect(page.locator('section p').first()).toHaveText('con chó')",
+    "expect((await speech(page)).spoken.at(-1)).toMatchObject({ text: 'con chó', voice: 'Local Vietnamese' })"
+  ],
+  "tests/e2e/study.spec.ts": [
+    "await createDeck(page, 'Tiếng Việt')",
+    "await addCard(page, 'bàn', 'table')",
+    "await addCard(page, 'bán', 'sell')",
+    "await page.getByRole('button', { name: 'Edit bán' }).click()",
+    "await page.getByRole('button', { name: 'Delete bàn' }).click()",
+    "await expect(page.getByText('bàn', { exact: true })).toBeVisible()",
+    "await page.getByRole('button', { name: 'Delete bàn' }).click()",
+    "await expect(page.getByText('bàn', { exact: true })).toBeHidden()"
+  ],
+  "tests/e2e/sync.spec.ts": [
+    "await addCard(page, 'hello', 'xin chào')",
+    "cards: [{ id: cardId, deckId, front: 'bàn', back: 'table', createdAt: now, updatedAt: now }],"
+  ]
+}

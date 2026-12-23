@@ -1,0 +1,14 @@
+# Copy to .dev.vars (gitignored) for local development. Never commit real values.
+# Production: set each one with `npx wrangler secret put <NAME>` (AUTH_DEV_LOGIN must be 0 there).
+
+# Random string, at least 32 characters: node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+BETTER_AUTH_SECRET=
+# Google OAuth client (Web application). Redirect URI: <app origin>/api/auth/callback/google
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+# Emails allowed to sign in, comma separated. Empty = nobody can sign in.
+ALLOWED_EMAILS=
+# "1" enables POST /api/auth/dev/sign-in (fake sign-in without Google, localhost/LAN only).
+# Required name: set it to 0 in production (`wrangler secret put AUTH_DEV_LOGIN`).
+AUTH_DEV_LOGIN=1
+# Production also needs BETTER_AUTH_URL (a var in wrangler.jsonc), e.g. https://flashcards.example.com

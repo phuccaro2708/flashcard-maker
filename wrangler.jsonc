@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "flashcard-maker",
+  "main": "src/server/index.ts",
+  "compatibility_date": "2026-12-01",
+  // better-auth needs AsyncLocalStorage.
+  "compatibility_flags": ["nodejs_compat"],
+  // Values are set with `wrangler secret put` (production) or .dev.vars (local machine). See .dev.vars.example.
+  // AUTH_DEV_LOGIN is here because Vite copies into the build only the variables named in this list.
+  // "1" enables /api/auth/dev/sign-in (dev sign-in, localhost/home network IPs only). Production sets "0".
+  "secrets": {
+    "required": ["BETTER_AUTH_SECRET", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "ALLOWED_EMAILS", "AUTH_DEV_LOGIN"]
+  },
+  "vars": {
+    // The app's base URL, for example https://flashcards.example.com. Required in production;
+    // if empty, the app runs only on localhost/home network IPs (taken from the request).
+    "BETTER_AUTH_URL": ""
+  },
+  "assets": {
+    "not_found_handling": "single-page-application",
+    // Only the API runs the Worker; static files are served for free.
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "flashcard-maker",
+      "migrations_dir": "src/server/db/migrations"
+    }
+  ],
+  // Workers AI. Running locally also calls the real AI and counts against the free allowance.
+  "ai": { "binding": "AI", "remote": true },
+  "observability": {
+    "enabled": true
+  }
+}

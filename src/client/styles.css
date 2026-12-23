@@ -1,0 +1,52 @@
+@import 'tailwindcss';
+
+/* Colors: light by default, dark follows the system */
+:root {
+  color-scheme: light dark;
+  --page: #f6faf7;
+  --surface: #ffffff;
+  --line: #cbd9d3;
+  --ink: #1d2b2a;
+  --muted: #52625f;
+  --primary: #0b7a5c;
+  --on-primary: #ffffff;
+  --accent: #ffc93c;
+  --on-accent: #1d2b2a;
+  --danger: #bf3b2b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #12201d;
+    --surface: #1a2c28;
+    --line: #38504a;
+    --ink: #e8f2ee;
+    --muted: #a3b8b1;
+    --primary: #4fd1a5;
+    --on-primary: #12201d;
+    --danger: #ff9a8a;
+  }
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+}
+
+body {
+  background: var(--page);
+  color: var(--ink);
+}
+
+:where(a, button, input, textarea, select, summary):focus-visible {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}

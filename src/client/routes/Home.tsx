@@ -1,0 +1,140 @@
+import { Link, useNavigate } from '@tanstack/react-router'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { MAX_DECK_NAME_LENGTH } from '../../shared/cards'
+import { isDue } from '../../shared/schedule'
+import { AccountSection } from '../components/Account'
+import { useNow, useSave } from '../components/hooks'
+import { ProgressSummary } from '../components/Progress'
+import { field, panel, primary, quiet } from '../components/styles'
+import { Loading, Page, SaveError } from '../components/ui'
+import { createDeck, db } from '../db'
+
+export function Home() {
+  const { t } = useTranslation()
+  const now = useNow()
+  const data = useLiveQuery(async () => {
+    const [decks, cards, states] = await Promise.all([
+      db.decks.orderBy('createdAt').toArray(),
+      db.cards.toArray(),
+      db.cardStates.toArray(),
+    ])
+    return { decks, cards, states: new Map(states.map((s) => [s.cardId, s])) }
+  })
+  if (!data) return <Loading />
+
+  if (data.decks.length === 0) {
+    return (
+      <Page>
+        <h1 className="mt-12 text-4xl font-bold text-balance">{t('home.title')}</h1>
+        <p className="mt-4 text-xl text-muted">{t('home.subtitle')}</p>
+        <NewDeck />
+        <BackupLink />
+        <AccountSection />
+      </Page>
+    )
+  }
+
+  const counts = new Map<string, { total: number; due: number }>()
+  for (const card of data.cards) {
+    const c = counts.get(card.deckId) ?? { total: 0, due: 0 }
+    c.total++
+    if (isDue(data.states.get(card.id), now)) c.due++
+    counts.set(card.deckId, c)
+  }
+
+  return (
+    <Page>
+      <h1 className="mt-4 text-[28px] font-bold">{t('home.yourDecks')}</h1>
+      <ProgressSummary />
+      <ul className="mt-4 grid gap-3">
+        {data.decks.map((deck) => {
+          const { total, due } = counts.get(deck.id) ?? { total: 0, due: 0 }
+          return (
+            <li key={deck.id} className={`${panel} flex flex-wrap items-center justify-between gap-3`}>
+              <div className="min-w-0 flex-1 basis-40">
+                <Link
+                  to="/decks/$deckId"
+                  params={{ deckId: deck.id }}
+                  dir="auto"
+                  className="flex min-h-11 items-center text-xl font-bold wrap-anywhere"
+                >
+                  {deck.name}
+                </Link>
+                <p className="text-sm text-muted">
+                  {t('deck.cards', { count: total })} · {t('deck.due', { count: due })}
+                </p>
+              </div>
+              {due > 0 && (
+                <Link
+                  to="/decks/$deckId/review"
+                  params={{ deckId: deck.id }}
+                  aria-label={t('home.reviewDeck', { name: deck.name })}
+                  className={primary}
+                >
+                  {t('review.start')}
+                </Link>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      <NewDeck />
+      <BackupLink />
+      <AccountSection />
+    </Page>
+  )
+}
+
+function BackupLink() {
+  const { t } = useTranslation()
+  return (
+    <p className="mt-8">
+      <Link to="/backup" className={`${quiet} -ml-3`}>
+        {t('backup.open')}
+      </Link>
+    </p>
+  )
+}
+
+function NewDeck() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const [name, setName] = useState('')
+  const { busy, failed, save } = useSave()
+
+  return (
+    <form
+      className="mt-8"
+      onSubmit={(e) => {
+        e.preventDefault()
+        // Enter can still submit the form in some browsers even though the button is disabled.
+        if (busy || !name.trim()) return
+        void save(async () => {
+          const deckId = await createDeck(name)
+          await navigate({ to: '/decks/$deckId', params: { deckId } })
+        })
+      }}
+    >
+      <label htmlFor="deck-name" className="font-bold">
+        {t('home.newDeck')}
+      </label>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <input
+          id="deck-name"
+          dir="auto"
+          className={`${field} min-h-11 flex-1 basis-48`}
+          placeholder={t('home.deckPlaceholder')}
+          maxLength={MAX_DECK_NAME_LENGTH}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+        <button className={primary} disabled={busy || !name.trim()}>
+          {t('home.create')}
+        </button>
+      </div>
+      <SaveError show={failed} />
+    </form>
+  )
+}
