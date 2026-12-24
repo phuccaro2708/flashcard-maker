@@ -48,11 +48,14 @@ export function parseDeckFile(text: string): ParsedDeckFile {
   return { ok: true, deck: { name, cards } }
 }
 
-/** A file name that Windows, macOS and phones all accept, keeping letters of every language. */
+/**
+ * A file name that Windows, macOS and phones all accept, keeping letters of every language. It has no spaces, because
+ * some browsers replace them.
+ */
 export function deckFileName(name: string): string {
   const safe = name
     .replace(/[\p{Cc}\p{Cf}\\/:*?"<>|]+/gu, ' ')
-    .replace(/\s+/g, ' ')
     .replace(/^[\s.]+|[\s.]+$/g, '')
+    .replace(/\s+/g, '-')
   return `${safe || 'deck'}.flashcards.json`
 }

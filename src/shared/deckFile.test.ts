@@ -52,8 +52,8 @@ describe('deck file', () => {
   })
 
   it('makes a file name every system accepts', () => {
-    expect(deckFileName('Biology: "cells" / 3?')).toBe('Biology cells 3.flashcards.json')
-    expect(deckFileName('生物 Zoë')).toBe('生物 Zoë.flashcards.json')
+    expect(deckFileName('Biology: "cells" / 3?')).toBe('Biology-cells-3.flashcards.json')
+    expect(deckFileName('生物 Zoë')).toBe('生物-Zoë.flashcards.json')
     expect(deckFileName('../..')).toBe('deck.flashcards.json')
   })
 })

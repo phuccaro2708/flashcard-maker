@@ -40,7 +40,7 @@ test('a deck sent as a file arrives with its cards in order and none of the send
   await expect(page.getByText('2 cards left')).toBeVisible()
   await page.getByRole('link', { name: 'Back to deck' }).click()
   const file = await sendDeck(page)
-  expect(file.name).toBe('Capitals Asia.flashcards.json')
+  expect(file.name).toBe('Capitals-Asia.flashcards.json')
   await expectNoSidewaysScroll(page)
   const sent = await readStore(page, 'cards')
 
