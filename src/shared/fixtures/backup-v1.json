@@ -1,0 +1,58 @@
+{
+  "format": "flashcards-backup",
+  "version": 1,
+  "exportedAt": 1797415200000,
+  "decks": [
+    {
+      "id": "6f0f3a52-8f0b-4c3e-9a55-0d6c1d1f7a01",
+      "name": "Tiếng Việt",
+      "createdAt": 1797400000000,
+      "updatedAt": 1797400000000
+    }
+  ],
+  "cards": [
+    {
+      "front": "bàn",
+      "back": "table",
+      "id": "6f0f3a52-8f0b-4c3e-9a55-0d6c1d1f7a02",
+      "deckId": "6f0f3a52-8f0b-4c3e-9a55-0d6c1d1f7a01",
+      "createdAt": 1797400001000,
+      "updatedAt": 1797400001000
+    },
+    {
+      "front": "Hà Nội là ____ của Việt Nam.",
+      "back": "thủ đô",
+      "id": "6f0f3a52-8f0b-4c3e-9a55-0d6c1d1f7a03",
+      "deckId": "6f0f3a52-8f0b-4c3e-9a55-0d6c1d1f7a01",
+      "createdAt": 1797400001001,
+      "updatedAt": 1797400002000
+    }
+  ],
+  "cardStates": [
+    {
+      "cardId": "6f0f3a52-8f0b-4c3e-9a55-0d6c1d1f7a02",
+      "deckId": "6f0f3a52-8f0b-4c3e-9a55-0d6c1d1f7a01",
+      "due": 1797410600000,
+      "stability": 2.3065,
+      "difficulty": 2.11810397,
+      "scheduledDays": 0,
+      "learningSteps": 1,
+      "reps": 1,
+      "lapses": 0,
+      "state": 1,
+      "lastReview": 1797410000000,
+      "fsrsVersion": 6
+    }
+  ],
+  "reviews": [
+    {
+      "id": "6f0f3a52-8f0b-4c3e-9a55-0d6c1d1f7a04",
+      "cardId": "6f0f3a52-8f0b-4c3e-9a55-0d6c1d1f7a02",
+      "deckId": "6f0f3a52-8f0b-4c3e-9a55-0d6c1d1f7a01",
+      "rating": "good",
+      "mode": "flip",
+      "scheduled": true,
+      "reviewedAt": 1797410000000
+    }
+  ]
+}

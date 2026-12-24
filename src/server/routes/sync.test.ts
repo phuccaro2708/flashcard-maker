@@ -155,6 +155,88 @@ describe('upload from the device', () => {
   })
 })
 
+describe('card sources', () => {
+  const source = { sourceQuote: 'The passage.', sourceStatus: 'verified' as const }
+
+  /** One stored card with a verified quote. `send` pushes a later copy and returns what the server then holds. */
+  async function quotedCard() {
+    const u = await signedInUser()
+    const d = deckRow()
+    const c = { ...cardRow(d.id), ...source }
+    await u.push({ decks: [d], cards: [c] })
+    let at = c.updatedAt
+    const send = async (change: Partial<NonNullable<PushBody['cards']>[number]>) => {
+      const { sourceQuote: _q, sourceStatus: _s, ...plain } = c
+      void _q
+      void _s
+      expect(await u.push({ cards: [{ ...plain, ...change, updatedAt: ++at }] })).toEqual([])
+      return (await u.snapshot()).cards[0]!
+    }
+    return { u, c, send }
+  }
+
+  it('stores and returns the quote with its status, and nothing for a card without one', async () => {
+    const { u, c } = await quotedCard()
+    expect((await u.snapshot()).cards).toEqual([c])
+    const plain = cardRow(c.deckId, 2_000)
+    await u.push({ cards: [plain] })
+    expect((await u.snapshot()).cards.find((x) => x.id === plain.id)).toEqual(plain)
+  })
+
+  it('keeps the quote when an older tab sends the card without it', async () => {
+    const { send } = await quotedCard()
+    expect(await send({})).toMatchObject(source)
+    expect(await send({ back: 'New answer' })).toMatchObject({ ...source, back: 'New answer', sourceStatus: 'edited' })
+  })
+
+  it('does not believe "verified" once the text has changed, now or later', async () => {
+    const { send } = await quotedCard()
+    expect(await send({ ...source, front: 'New question' })).toMatchObject({ sourceStatus: 'edited' })
+    // The same stale copy again: the text no longer differs from the stored one.
+    expect(await send({ ...source, front: 'New question' })).toMatchObject({ sourceStatus: 'edited' })
+  })
+
+  it('removes the quote only when told there is none', async () => {
+    const { send } = await quotedCard()
+    const cleared = await send({ sourceQuote: null, sourceStatus: null })
+    expect(cleared).not.toHaveProperty('sourceQuote')
+    expect(cleared).not.toHaveProperty('sourceStatus')
+  })
+
+  it('does not vouch for a quote that arrives without a status', async () => {
+    const u = await signedInUser()
+    const d = deckRow()
+    await u.push({ decks: [d], cards: [{ ...cardRow(d.id), sourceQuote: 'Unchecked.' }] })
+    expect((await u.snapshot()).cards[0]).toMatchObject({ sourceStatus: 'not_found' })
+  })
+
+  it('B can neither read nor change the quote of A’s card', async () => {
+    const { u, c } = await quotedCard()
+    const b = await signedInUser()
+    const d = deckRow()
+    const stolen = { ...c, deckId: d.id, sourceQuote: 'hijacked', updatedAt: 9_000 }
+    expect(await b.push({ decks: [d], cards: [stolen] })).toEqual([c.id])
+    expect((await b.snapshot()).cards).toEqual([])
+    expect((await u.snapshot()).cards).toEqual([c])
+  })
+
+  it('accepts the largest push a device can send', async () => {
+    const u = await signedInUser()
+    const d = deckRow()
+    // A lone surrogate is written as \udXXX, six bytes: the most a character can take in JSON.
+    const wide = '\ud800'
+    const cards = Array.from({ length: 200 }, () => ({
+      ...cardRow(d.id),
+      front: wide.repeat(2000),
+      back: wide.repeat(2000),
+      sourceQuote: wide.repeat(1000),
+      sourceStatus: 'from_image' as const,
+    }))
+    expect(JSON.stringify({ cards }).length).toBeGreaterThan(6_000_000)
+    expect(await u.push({ decks: [d], cards })).toEqual([])
+  })
+})
+
 describe('review batches', () => {
   it('records a batch once, so sending it again keeps XP and the schedule', async () => {
     const u = await signedInUser()

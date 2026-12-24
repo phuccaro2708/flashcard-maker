@@ -1,6 +1,17 @@
 import Dexie, { type Table } from 'dexie'
 import type { Backup, BackupData, Review } from '../shared/backup'
-import { cardInputSchema, deckNameSchema, newId, type Card, type CardInput, type Deck } from '../shared/cards'
+import {
+  cardInputSchema,
+  cardSourceSchema,
+  deckNameSchema,
+  keepSource,
+  newId,
+  withText,
+  type Card,
+  type CardInput,
+  type CardSource,
+  type Deck,
+} from '../shared/cards'
 import { cardKey } from '../shared/import'
 import { isSupersededBy, type ReversedEntry, type ReviewEntry } from '../shared/journal'
 import { dropFailed, dropPending, dropPendingAnswers, forgetPendingPractice, keepPending, readPending } from './journal'
@@ -219,15 +230,17 @@ export async function deleteDeck(id: string): Promise<void> {
   notify('change')
 }
 
+const newCardSchema = cardInputSchema.extend(cardSourceSchema.shape)
+
 /** Returns the number of cards added. Skips cards that duplicate one already in the deck. */
-export async function addCards(deckId: string, inputs: CardInput[]): Promise<number> {
+export async function addCards(deckId: string, inputs: (CardInput & CardSource)[]): Promise<number> {
   const added = await db.transaction('rw', db.decks, db.cards, db.changes, async () => {
     if (!(await db.decks.get(deckId))) throw new Error('Deck not found')
     const seen = new Set((await db.cards.where({ deckId }).toArray()).map(cardKey))
     const now = Date.now()
     const cards: Card[] = []
     for (const input of inputs) {
-      const card = cardInputSchema.parse(input)
+      const card = newCardSchema.parse(input)
       if (seen.has(cardKey(card))) continue
       seen.add(cardKey(card))
       // Add the index to createdAt to keep the order when many cards are added at once.
@@ -245,7 +258,7 @@ export async function updateCard(id: string, input: CardInput): Promise<void> {
   await db.transaction('rw', db.cards, db.changes, async () => {
     const card = await db.cards.get(id)
     if (!card) return
-    await db.cards.update(id, { ...cardInputSchema.parse(input), updatedAt: editTime(card) })
+    await db.cards.put({ ...withText(card, cardInputSchema.parse(input)), updatedAt: editTime(card) })
     await markChanged('card', id)
   })
   notify('change')
@@ -434,7 +447,9 @@ export async function restoreData(backup: Backup): Promise<void> {
     const edited = (row: { updatedAt: number }) => row.updatedAt
     const signedIn = (await db.meta.get(OWNER_KEY)) !== undefined
     const backupDecks = signedIn ? await reviveMissing(db.decks, backup.decks) : backup.decks
-    const backupCards = signedIn ? await reviveMissing(db.cards, backup.cards) : backup.cards
+    const currentCards = await db.cards.bulkGet(backup.cards.map((c) => c.id))
+    const cardsWithSource = backup.cards.map((c, i) => keepSource(c, currentCards[i]))
+    const backupCards = signedIn ? await reviveMissing(db.cards, cardsWithSource) : cardsWithSource
     const decks = await putNewer(db.decks, backupDecks, (d) => d.id, edited)
     const cards = await putNewer(db.cards, backupCards, (c) => c.id, edited)
     const states = await putNewer(db.cardStates, backup.cardStates, (s) => s.cardId, (s) => s.lastReview ?? 0)

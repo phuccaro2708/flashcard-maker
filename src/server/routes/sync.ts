@@ -28,8 +28,11 @@ import { readBody } from './body'
 
 // Sync. Every route needs sign-in and touches only the signed-in user's data.
 
-/** 200 cards, at most 2,000 characters per side (up to 6 bytes per character in JSON), plus metadata. */
-const MAX_BODY_BYTES = 5_000_000
+/**
+ * 200 cards of at most 2,000 characters per side and 1,000 in the quote, up to 6 bytes per character in JSON, plus
+ * metadata. A push over the limit would be retried forever, so the largest one has to fit.
+ */
+const MAX_BODY_BYTES = 6_500_000
 const MAX_TIMEZONE_BODY_BYTES = 256
 
 // requireUser is attached to each route: use('*') on a sub-app would apply to every /api/* path once mounted on the main app.

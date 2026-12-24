@@ -1,23 +1,21 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useState, type Dispatch, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { CardInput } from '../../shared/cards'
+import { withText, type CardInput, type SourceStatus } from '../../shared/cards'
 import { addCards } from '../db'
 import { CardEditorForm } from './CardEditorForm'
 import { useSave } from './hooks'
+import { SourceQuote } from './SourceQuote'
 import { panel, primary, quiet } from './styles'
 import { CardText, SaveError } from './ui'
 
 export interface PreviewCard extends CardInput {
   id: string
-  quote: string
-  /** The quote really is in the text that was sent. */
-  verified: boolean
-  /** The notes contain text read from images. */
-  fromImage?: boolean
+  sourceQuote: string
+  sourceStatus: SourceStatus
 }
 
-/** Edit, remove, see source quotes before adding AI cards to the deck. Quotes are not saved with the cards. */
+/** Edit, remove, see source quotes before adding AI cards to the deck. Quotes are saved with the cards. */
 export function AiPreview(props: {
   deckId: string
   cards: PreviewCard[]
@@ -28,11 +26,10 @@ export function AiPreview(props: {
   const navigate = useNavigate()
   const [editing, setEditing] = useState<string | null>(null)
   const { busy, failed, save } = useSave()
-  const unverified = cards.filter((c) => !c.verified).length
+  const unverified = cards.filter((c) => c.sourceStatus !== 'verified').length
 
   async function addAll() {
-    const inputs = cards.map(({ front, back }) => ({ front, back }))
-    if (await save(() => addCards(deckId, inputs))) {
+    if (await save(() => addCards(deckId, cards))) {
       await navigate({ to: '/decks/$deckId', params: { deckId } })
     }
   }
@@ -64,29 +61,14 @@ export function AiPreview(props: {
                 submitLabel={t('common.save')}
                 onCancel={() => setEditing(null)}
                 onSubmit={(input) => {
-                  onChange((all) => all.map((c) => (c.id === card.id ? { ...c, ...input } : c)))
+                  onChange((all) => all.map((c) => (c.id === card.id ? withText(c, input) : c)))
                   setEditing(null)
                 }}
               />
             ) : (
               <>
                 <CardText front={card.front} back={card.back} />
-                {!card.verified && (
-                  <p className="mt-2">
-                    <strong className="rounded-xl border-2 border-line px-2 py-1 text-sm">{t('ai.unverified')}</strong>
-                  </p>
-                )}
-                <details className="mt-2">
-                  <summary className="min-h-11 cursor-pointer content-center text-sm font-bold">
-                    {t('ai.source')}
-                  </summary>
-                  <blockquote dir="auto" className="border-l-4 border-line pl-3 wrap-anywhere whitespace-pre-wrap">
-                    {card.quote}
-                  </blockquote>
-                  {!card.verified && (
-                    <p className="mt-2 text-sm">{t(card.fromImage ? 'ai.unverifiedImageHelp' : 'ai.unverifiedHelp')}</p>
-                  )}
-                </details>
+                <SourceQuote {...card} />
                 <div className="-ml-3 flex flex-wrap">
                   <button
                     className={quiet}

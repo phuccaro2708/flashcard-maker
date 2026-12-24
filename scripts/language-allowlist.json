@@ -113,5 +113,11 @@
   "tests/e2e/sync.spec.ts": [
     "await addCard(page, 'hello', 'xin chào')",
     "cards: [{ id: cardId, deckId, front: 'bàn', back: 'table', createdAt: now, updatedAt: now }],"
+  ],
+  "src/shared/fixtures/backup-v1.json": [
+    "\"name\": \"Tiếng Việt\",",
+    "\"front\": \"bàn\",",
+    "\"front\": \"Hà Nội là ____ của Việt Nam.\",",
+    "\"back\": \"thủ đô\","
   ]
 }

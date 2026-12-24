@@ -1,6 +1,7 @@
 import { and, desc, eq, gt, inArray, isNull, lte, sql } from 'drizzle-orm'
 import { drizzle, type DrizzleD1Database } from 'drizzle-orm/d1'
 import type { BatchItem } from 'drizzle-orm/batch'
+import type { CardSource } from '../../shared/cards'
 import type { CardState } from '../../shared/schedule'
 import { addXp, MAX_DAILY_XP, type ReviewBatch } from '../../shared/sync'
 import { card, cardState, dailyStat, deck, reviewBatch, user } from './schema'
@@ -19,7 +20,7 @@ export interface DeckRow {
   deletedAt?: number | null
 }
 
-export interface CardRow {
+export interface CardRow extends CardSource {
   id: string
   deckId: string
   front: string
@@ -54,9 +55,9 @@ export async function listCards(db: Db, userId: string, deckId: string) {
     .where(and(eq(card.userId, userId), eq(card.deckId, deckId), isNull(card.deletedAt)))
 }
 
-/** All of the user's cards that are not deleted, in all decks that are not deleted. */
+/** All of the user's cards that are not deleted, in all decks that are not deleted. A card without a source has no source fields. */
 export async function listAllCards(db: Db, userId: string) {
-  return db
+  const rows = await db
     .select({
       id: card.id,
       deckId: card.deckId,
@@ -64,10 +65,15 @@ export async function listAllCards(db: Db, userId: string) {
       back: card.back,
       createdAt: card.createdAt,
       updatedAt: card.updatedAt,
+      sourceQuote: card.sourceQuote,
+      sourceStatus: card.sourceStatus,
     })
     .from(card)
     .innerJoin(deck, and(eq(deck.id, card.deckId), eq(deck.userId, card.userId)))
     .where(and(eq(card.userId, userId), isNull(card.deletedAt), isNull(deck.deletedAt)))
+  return rows.map(({ sourceQuote, sourceStatus, ...row }) =>
+    sourceQuote === null ? row : { ...row, sourceQuote, sourceStatus },
+  )
 }
 
 /** Review states of cards that are not deleted, with the deckId the browser needs. */
@@ -121,16 +127,43 @@ async function upsertCardsOnce(db: Db, userId: string, input: CardRow[]): Promis
   const queries = allowed.map((r) =>
     db
       .insert(card)
-      .values({ ...r, userId, deletedAt: r.deletedAt ?? null })
+      // A quote sent without a status was not checked, so it does not count as verified.
+      .values({ ...r, userId, deletedAt: r.deletedAt ?? null, sourceStatus: r.sourceQuote ? (r.sourceStatus ?? 'not_found') : null })
       .onConflictDoUpdate({
         target: card.id,
-        set: { deckId: r.deckId, front: r.front, back: r.back, updatedAt: r.updatedAt, deletedAt: r.deletedAt ?? null },
+        set: {
+          deckId: r.deckId,
+          front: r.front,
+          back: r.back,
+          updatedAt: r.updatedAt,
+          deletedAt: r.deletedAt ?? null,
+          ...sourceUpdate(r),
+        },
         setWhere: sql`${card.userId} = excluded.user_id AND excluded.updated_at > ${card.updatedAt}`,
       })
       .returning({ id: card.id }),
   )
   const result = await runWrites(db, allowed, queries)
   return withRejected(result, rows)
+}
+
+/**
+ * What a sent card does to the stored source. Without a quote in it the stored one stays. The status is decided here and
+ * not taken from the client: an older tab can change the text in the shared local database and leave "verified" on it,
+ * so new text always means "edited", and "edited" stays for as long as the quote does.
+ */
+function sourceUpdate({ sourceQuote }: CardRow) {
+  if (sourceQuote === null) return { sourceQuote: null, sourceStatus: null }
+  const quote = sourceQuote === undefined ? sql`${card.sourceQuote}` : sql`excluded.source_quote`
+  const status = sourceQuote === undefined ? sql`${card.sourceStatus}` : sql`excluded.source_status`
+  return {
+    sourceQuote: quote,
+    sourceStatus: sql`CASE
+      WHEN ${quote} IS NULL THEN NULL
+      WHEN ${card.front} <> excluded.front OR ${card.back} <> excluded.back THEN 'edited'
+      WHEN ${card.sourceStatus} = 'edited' AND ${card.sourceQuote} = ${quote} THEN 'edited'
+      ELSE ${status} END`,
+  }
 }
 
 export function upsertCardStates(db: Db, userId: string, input: CardStateRow[]): Promise<WriteResult> {
