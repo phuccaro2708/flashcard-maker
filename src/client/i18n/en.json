@@ -54,6 +54,12 @@
     "showMore_one": "Show {{count}} more card",
     "showMore_other": "Show more ({{count}} left)"
   },
+  "search": {
+    "title": "Search your cards",
+    "found_one": "{{count}} card found",
+    "found_other": "{{count}} cards found",
+    "none": "No cards match. Check the spelling, or try fewer words."
+  },
   "review": {
     "start": "Review",
     "practice": "Practice freely",

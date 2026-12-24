@@ -54,6 +54,11 @@ export function Home() {
     <Page>
       <h1 className="mt-4 text-[28px] font-bold">{t('home.yourDecks')}</h1>
       <ProgressSummary />
+      {data.cards.length > 0 && (
+        <Link to="/search" className={`${quiet} -ml-3`}>
+          {t('search.title')}
+        </Link>
+      )}
       <ul className="mt-4 grid gap-3">
         {data.decks.map((deck) => {
           const { total, due } = counts.get(deck.id) ?? { total: 0, due: 0 }

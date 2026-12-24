@@ -61,6 +61,24 @@
   "src/shared/question.test.ts": [
     "card('Vietnam', 'Hà Nội'),"
   ],
+  "src/shared/search.test.ts": [
+    "expect(find('bàn'.normalize('NFD'), card('bàn'.normalize('NFC'), 'x'))).toHaveLength(1)",
+    "expect(find('bàn'.normalize('NFC'), card('bàn'.normalize('NFD'), 'x'))).toHaveLength(1)",
+    "const cards = [card('bàn', 'table'), card('bán', 'sell'), card('ban', 'forbid'), card('đá', 'stone')]",
+    "expect(find('ban', ...cards)).toEqual(['bàn', 'bán', 'ban'])",
+    "expect(find('bàn', ...cards)).toEqual(['bàn'])",
+    "expect(find('da', ...cards)).toEqual(['đá'])",
+    "expect(find('đa', ...cards)).toEqual([])",
+    "const cards = [card('cà phê', 'coffee'), card('ca phê', 'x')]",
+    "expect(find('cà phe', ...cards)).toEqual(['cà phê'])"
+  ],
+  "src/shared/search.ts": [
+    "// side. Case and Unicode form never matter. A word typed without marks also finds words with them (\"ban\" finds \"bàn\",",
+    "// \"bán\" and \"ban\", \"d\" finds \"đ\"), but a word typed with marks finds only that spelling, because in Vietnamese the"
+  ],
+  "tests/e2e/search.spec.ts": [
+    "await box.fill('jalapéno')"
+  ],
   "tests/e2e/ai.spec.ts": [
     "'Ti thể tạo ra năng lượng cho tế bào, và quá trình này cần một lượng lớn',",
     "'oxy từ không khí. Đường phân diễn ra ở bào tương của tế bào.',",

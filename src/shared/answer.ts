@@ -36,7 +36,8 @@ export function checkAnswer(given: string, expected: string): AnswerResult {
   return allowsTypo(b) && isOneTypo([...a], [...b]) ? 'close' : 'wrong'
 }
 
-function withoutMarks(text: string): string {
+/** Expects lowercase text. */
+export function withoutMarks(text: string): string {
   return text
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
