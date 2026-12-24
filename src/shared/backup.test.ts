@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseBackup, serializeBackup, type BackupData } from './backup'
 import { newId } from './cards'
+import v1 from './fixtures/backup-v1.json'
 import { schedule } from './schedule'
 
 const now = Date.UTC(2026, 11, 16, 10)
@@ -23,6 +24,12 @@ describe('backup', () => {
     const data = sample()
     const parsed = parseBackup(serializeBackup(data, now))
     expect(parsed).toMatchObject({ ok: true, backup: { ...data, exportedAt: now } })
+  })
+
+  // The file is frozen: it stands for every backup people made before version 2. Never regenerate it.
+  it('still reads a version 1 file', () => {
+    const { decks, cards, cardStates, reviews } = v1
+    expect(parseBackup(JSON.stringify(v1))).toMatchObject({ ok: true, backup: { decks, cards, cardStates, reviews } })
   })
 
   it('accepts the schedule after every kind of rating', () => {
