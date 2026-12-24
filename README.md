@@ -4,7 +4,14 @@ A flashcard web app: turn study material into cards, then review them on an FSRS
 
 ![A deck of four cards with its review and practice buttons](docs/screenshot.png)
 
-Status: in development, not deployed yet.
+Status: the planned features are finished. The app is not deployed yet.
+
+## What it does
+- **Make cards** by hand, or from pasted text, PDFs and text exports of Quizlet and Anki. "Copy prompt" uses the AI chat you already have. Signed in, AI also writes cards from notes, photos and scanned pages, and each card keeps the passage it came from.
+- **Review** by flipping, multiple choice, typing or filling in blanks, on an FSRS schedule or as free practice. Voices on your device can read cards aloud.
+- **Format** cards with `**bold**`, `*italic*`, `` `code` `` and math in LaTeX: `\(x^2\)` in a line, `$$x^2$$` on a line of its own.
+- **Search** all cards on the device.
+- **Keep and share:** back up everything to one file, or send a single deck as a file.
 
 ## Setup
 Needs Node 24 or later.
@@ -61,6 +68,12 @@ These steps have not been run from a clean account yet. Treat them as a checklis
 
 AI requests count against your own account's Workers AI allowance.
 
+### Updating a copy (not tested yet)
+1. Export the database to a file outside the repository: `npx wrangler d1 export flashcard-maker --remote --output <path>`. It contains email addresses and sign-in tokens, so keep it private.
+2. Get the new version, then run `npm ci`.
+3. Apply new migrations **before** deploying: `npx wrangler d1 migrations apply flashcard-maker --remote`. They only add to the database, so the old version keeps working in the meantime.
+4. Run `npm run build`, then `npx wrangler deploy`.
+
 ## Commands
 
 | Command | What it does |
@@ -71,6 +84,9 @@ AI requests count against your own account's Workers AI allowance.
 | `npm run build` | Build the production bundle into `dist/` |
 | `npm run test:e2e` | Build, then test in real browser engines |
 | `npm run types` | Regenerate `worker-configuration.d.ts` after editing `wrangler.jsonc`. Commit the result |
+
+## Maintenance
+One person maintains this project in spare time. Expect security fixes and dependency updates, without a schedule. New features are not promised. You are welcome to fork it.
 
 ## License
 [MIT](LICENSE). The licenses of the packages that ship with the app are served at `/third-party-licenses.txt`. To report a vulnerability, see [SECURITY](SECURITY.md).
