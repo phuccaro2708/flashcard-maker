@@ -74,7 +74,7 @@ export function DeckPage() {
       <section className="mt-8">
         <h2 className="text-xl font-bold">{t('card.list')}</h2>
         {cards.length === 0 && <p className="mt-2 text-muted">{t('card.none')}</p>}
-        <ul className="mt-3 grid gap-3">
+        <ul className="mt-3 grid grid-cols-1 gap-3">
           {cards.slice(0, shown).map((card) => (
             <li key={card.id} className={panel}>
               {editing === card.id ? (

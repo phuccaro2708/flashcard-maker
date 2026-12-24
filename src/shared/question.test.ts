@@ -85,6 +85,26 @@ describe('clozeCards', () => {
     expect(clozeCards('Use {{std::vector}} here')).toEqual([{ front: 'Use ____ here', back: 'std::vector' }])
   })
 
+  it.each([
+    ['Half is {{\\(\\frac{1}{x^{2}}\\)}}.', 'Half is ____.', '\\(\\frac{1}{x^{2}}\\)'],
+    ['$$\\frac{1}{ {{c1::x^{2}}} }$$', '$$\\frac{1}{ ____ }$$', '$$x^{2}$$'],
+    ['\\(x^{{{c1::2}}}\\) is a square', '\\(x^{____}\\) is a square', '\\(2\\)'],
+    ['\\(a\\) then {{c1::b}} then \\(c\\)', '\\(a\\) then ____ then \\(c\\)', 'b'],
+    ['The set {{\\(\\{1\\}\\)}} is small', 'The set ____ is small', '\\(\\{1\\}\\)'],
+    ['A lone brace: {{a{b}} end', 'A lone brace: ____ end', 'a{b'],
+  ])('finds the end of a blank with braces in it: %s', (text, front, back) => {
+    expect(clozeCards(text)).toEqual([{ front, back }])
+  })
+
+  it('never asks for math by typing', () => {
+    const [card] = clozeCards('Half is {{\\(\\frac{1}{2}\\)}}.')
+    for (const mode of ['type', 'choice', 'mixed'] as const) {
+      expect(buildQuestion(card!, [card!], mode, () => 0.99).mode).toBe('flip')
+    }
+    const costs = { front: 'Price?', back: '$5 or $$$' }
+    expect(buildQuestion(costs, [costs], 'type', () => 0).mode).toBe('type')
+  })
+
   it('knows when a position is already hidden', () => {
     const text = 'a {{bcd}} e {{f}}'
     expect([0, 5, 10, 14].map((at) => isInsideHidden(text, at))).toEqual([false, true, false, true])

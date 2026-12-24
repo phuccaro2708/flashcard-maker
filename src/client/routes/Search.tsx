@@ -58,7 +58,7 @@ export function SearchPage() {
       <p role="status" className="mt-2 text-muted">
         {deferred.trim() && (found.length > 0 ? t('search.found', { count: found.length }) : t('search.none'))}
       </p>
-      <ul className="mt-3 grid gap-3">
+      <ul className="mt-3 grid grid-cols-1 gap-3">
         {found.slice(0, shown).map((card) => (
           <li key={card.id} className={panel}>
             <CardText front={card.front} back={card.back} />

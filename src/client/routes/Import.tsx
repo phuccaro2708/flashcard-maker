@@ -148,7 +148,7 @@ export function ImportPage() {
           </button>
           <SaveError show={failed} />
 
-          <ul className="mt-4 grid gap-2">
+          <ul className="mt-4 grid grid-cols-1 gap-2">
             {cards.slice(0, PREVIEW_LIMIT).map((c) => (
               <li key={cardKey(c)} className={`${panel} flex items-start justify-between gap-2`}>
                 <div className="min-w-0">

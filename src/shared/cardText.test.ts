@@ -5,13 +5,14 @@ import { buildQuestion } from './question'
 import { indexCards, searchCards } from './search'
 import { speakableText } from './speech'
 
-/** A short form that is easy to read in a test: <b>, <i>, <c> and <pre>. */
+/** A short form that is easy to read in a test: <b>, <i>, <c>, <pre>, <m> for math and <M> for math on its own line. */
 const show = (nodes: CardNode[]): string =>
   nodes
     .map((n) => {
       if (n.kind === 'text') return n.text
       if ('children' in n) return n.kind === 'bold' ? `<b>${show(n.children)}</b>` : `<i>${show(n.children)}</i>`
-      return n.kind === 'code' ? `<c>${n.text}</c>` : `<pre>${n.text}</pre>`
+      const tag = { code: 'c', codeBlock: 'pre', math: 'm', mathBlock: 'M' }[n.kind]
+      return `<${tag}>${n.text}</${tag}>`
     })
     .join('')
 const render = (text: string) => show(parseCardText(text))
@@ -27,6 +28,10 @@ describe('card text', () => {
     ['`**not bold**`', '<c>**not bold**</c>'],
     ['Look:\n```js\nif (a) {\n  b()\n}\n```\ndone', 'Look:<pre>if (a) {\n  b()\n}</pre>done'],
     ['```\na\n```', '<pre>a</pre>'],
+    ['So \\(a*b*c\\) and **\\(x\\)**', 'So <m>a*b*c</m> and <b><m>x</m></b>'],
+    ['Area:\n$$\\pi r^2$$\nof a circle', 'Area:<M>\\pi r^2</M>of a circle'],
+    ['$$\nx\n$$', '<M>\nx\n</M>'],
+    ['`\\(x\\)` and `$$y$$`', '<c>\\(x\\)</c> and <c>$$y$$</c>'],
   ])('formats %j', (text, expected) => expect(render(text)).toBe(expected))
 
   // These cards existed before formatting did. If one of them changes, someone's deck looks different.
@@ -42,6 +47,12 @@ describe('card text', () => {
     '*starts here\nends there*',
     'costs $5 and $10',
     '$x$',
+    'cheap $, fine $$ or fancy $$$',
+    '$$ and $$',
+    '$$$x$$$',
+    '$$open',
+    'a \\( b',
+    '\\( \\)',
     'snake_case_name and _this_ and __init__',
     '# not a title',
     '- item\n1. item',
@@ -68,11 +79,12 @@ describe('card text', () => {
     expect(plainText('**Big** *and* `small`')).toBe('Big and small')
     expect(plainText('Look:\n```js\na*b*c\n```\ndone')).toBe('Look:\na*b*c\ndone')
     expect(plainText('```\na\n```\n```\nb\n```')).toBe('a\nb')
+    expect(plainText('Area:\n$$x^2$$\nor \\(y\\)')).toBe('Area:\nx^2\nor y')
   })
 
   it('stays quick with thousands of marks', () => {
     const started = performance.now()
-    for (const part of ['*a ', '**a ', '*a **b ', '`a ', '***a* ']) plainText(part.repeat(1000))
+    for (const part of ['*a ', '**a ', '*a **b ', '`a ', '***a* ', '\\(a ', '$$a ', '\\( ']) plainText(part.repeat(1000))
     expect(performance.now() - started).toBeLessThan(1000)
   })
 
