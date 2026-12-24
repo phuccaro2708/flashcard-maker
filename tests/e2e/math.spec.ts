@@ -34,7 +34,22 @@ test('math shows on every screen that shows cards', async ({ page }) => {
   await expect(page.locator('li math mfrac')).toHaveCount(1)
 })
 
-test('a blank inside a formula, a wide formula and wrong LaTeX', async ({ page }) => {
+test('a formula that fits a wide screen scrolls after the screen gets narrow', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 700 })
+  await createDeck(page, 'Rotate')
+  const sum = Array.from({ length: 12 }, (_, i) => `x_{${i}}`).join('+')
+  await importCards(page, `Block :: $$${sum}$$\nInline :: \\(${sum}\\)`, 2)
+  await page.getByRole('button', { name: 'Add 2 cards' }).click()
+  await expect(page.locator('li math')).toHaveCount(2)
+  await expect(page.locator('li [tabindex="0"]')).toHaveCount(0)
+  await page.setViewportSize({ width: 320, height: 700 })
+  await expect(page.locator('li [tabindex="0"]')).toHaveCount(2)
+  await expectNoSidewaysScroll(page)
+  await page.setViewportSize({ width: 900, height: 700 })
+  await expect(page.locator('li [tabindex="0"]')).toHaveCount(0)
+})
+
+test('a blank inside a formula,a wide formula and wrong LaTeX', async ({ page }) => {
   await createDeck(page, 'Formulas')
   const wide = `$$${Array.from({ length: 40 }, (_, i) => `x_{${i}}`).join('+')}$$`
   await importCards(page, `$$\\sqrt{ {{c1::x^{2}}} }$$\nWide :: ${wide}\nBroken :: \\(\\frac{1\\)\nLink :: \\(\\href{javascript:alert(1)}{x}\\)`, 4)
