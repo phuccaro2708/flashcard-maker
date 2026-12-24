@@ -25,19 +25,29 @@ export function MathText({ text, source, block }: { text: string; source: string
           trust: false,
           maxExpand: 200,
         })
-        // A formula cannot wrap, so one that is too wide scrolls, also by keyboard, except inside a choice. Only then:
-        // a box that scrolls no longer sits on the baseline of the text around it.
-        if (el.scrollWidth <= el.clientWidth) return
-        el.classList.add(...SCROLLS)
-        if (!el.closest('button')) el.tabIndex = 0
+        fit()
+        window.addEventListener('resize', fit)
       })
       .catch(() => {
         if (live) el.textContent = source
       })
-    return () => {
-      live = false
+
+    const reset = () => {
       el.classList.remove(...SCROLLS)
       el.removeAttribute('tabindex')
+    }
+    // A formula cannot wrap, so one that is too wide scrolls, also by keyboard, except inside a choice. Only then:
+    // a box that scrolls no longer sits on the baseline of the text around it.
+    function fit() {
+      reset()
+      if (el.scrollWidth <= el.clientWidth) return
+      el.classList.add(...SCROLLS)
+      if (!el.closest('button')) el.tabIndex = 0
+    }
+    return () => {
+      live = false
+      window.removeEventListener('resize', fit)
+      reset()
     }
   }, [text, source, block])
   // No children: the effect owns the content, so React never touches it.
