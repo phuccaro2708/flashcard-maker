@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { CardContent } from './CardContent'
 import { dangerButton, panel, primary, secondary } from './styles'
 
 interface ConfirmRequest {
@@ -122,15 +123,15 @@ export function SaveError({ show }: { show: boolean }) {
   )
 }
 
-/** Both sides of a card, shown as plain text. */
+/** Both sides of a card. */
 export function CardText({ front, back }: { front: string; back: string }) {
   return (
     <>
       <p dir="auto" className="font-bold wrap-anywhere whitespace-pre-wrap">
-        {front}
+        <CardContent text={front} />
       </p>
       <p dir="auto" className="mt-1 wrap-anywhere whitespace-pre-wrap text-muted">
-        {back}
+        <CardContent text={back} />
       </p>
     </>
   )

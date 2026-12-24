@@ -3,7 +3,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MAX_DECK_NAME_LENGTH, MAX_SIDE_LENGTH, type Card, type CardInput, type Deck } from '../../shared/cards'
-import { clozeCards, isInsideHidden } from '../../shared/cloze'
+import { plainText } from '../../shared/cardText'
+import { clozeCards,isInsideHidden } from '../../shared/cloze'
 import { deckFileName, serializeDeck } from '../../shared/deckFile'
 import { isDue } from '../../shared/schedule'
 import { localLanguages } from '../../shared/speech'
@@ -250,13 +251,13 @@ function CardRow({ card, onEdit }: { card: Card; onEdit: () => void }) {
     <>
       <CardText front={card.front} back={card.back} />
       <div className="mt-1 -ml-3 flex gap-4">
-        <button className={quiet} aria-label={t('card.editLabel', { front: card.front })} onClick={onEdit}>
+        <button className={quiet} aria-label={t('card.editLabel', { front: plainText(card.front) })} onClick={onEdit}>
           {t('card.edit')}
         </button>
         <button
           className={danger}
           disabled={busy}
-          aria-label={t('card.deleteLabel', { front: card.front })}
+          aria-label={t('card.deleteLabel', { front: plainText(card.front) })}
           onClick={async () => {
             if (await confirm(t('card.confirmDelete'), t('card.delete'))) void save(() => deleteCard(card.id))
           }}

@@ -1,3 +1,5 @@
+import { plainText } from './cardText'
+
 export type AnswerResult = 'correct' | 'close' | 'wrong'
 
 /** An answer shorter than this must be typed exactly. */
@@ -5,9 +7,9 @@ const MIN_LETTERS_FOR_TYPO = 6
 /** A word shorter than this must be exactly right: "hepatitis B"/"C", "War I"/"II" mean different things. */
 const MIN_WORD_FOR_TYPO = 5
 
-/** Ignores case, extra whitespace, quote style and trailing punctuation. */
+/** Ignores formatting, case, extra whitespace, quote style and trailing punctuation. */
 export function normalizeAnswer(text: string): string {
-  const base = text
+  const base = plainText(text)
     .normalize('NFC')
     .replace(/[‘’]/g, "'")
     .replace(/[“”]/g, '"')
@@ -36,7 +38,8 @@ export function checkAnswer(given: string, expected: string): AnswerResult {
   return allowsTypo(b) && isOneTypo([...a], [...b]) ? 'close' : 'wrong'
 }
 
-function withoutMarks(text: string): string {
+/** Expects lowercase text. */
+export function withoutMarks(text: string): string {
   return text
     .normalize('NFD')
     .replace(/\p{M}/gu, '')

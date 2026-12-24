@@ -7,6 +7,7 @@ import { ImportPage } from './routes/Import'
 import { NotFound } from './routes/NotFound'
 import { PrivacyPage } from './routes/Privacy'
 import { PracticePage, ReviewPage } from './routes/Review'
+import { SearchPage } from './routes/Search'
 
 const rootRoute = createRootRoute({
   component: Outlet,
@@ -31,7 +32,13 @@ const privacyRoute = createRoute({
   component: PrivacyPage,
 })
 
-const deckRoute = createRoute({
+const searchRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/search',
+  component: SearchPage,
+})
+
+const deckRoute =createRoute({
   getParentRoute: () => rootRoute,
   path: '/decks/$deckId',
   component: DeckPage,
@@ -60,6 +67,7 @@ export const router = createRouter({
     homeRoute,
     backupRoute,
     privacyRoute,
+    searchRoute,
     deckRoute,
     importRoute,
     reviewRoute,

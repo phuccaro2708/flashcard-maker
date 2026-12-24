@@ -43,6 +43,7 @@
     "cloze": "Fill in the blank",
     "sentence": "Sentence",
     "clozeHelp": "Select the words to hide, then press the button. You can also type the braces yourself, like this: {{example}} Each hidden part becomes a card.",
+    "formatHelp": "You can write **bold**, *italic* and `code`.",
     "hideWords": "Hide selected words",
     "duplicate": "This card is already in the deck.",
     "tooLong": "This sentence is too long for a card. Shorten it, then try again.",
@@ -53,6 +54,12 @@
     "confirmDelete": "Delete this card and its review history? You can't undo this.",
     "showMore_one": "Show {{count}} more card",
     "showMore_other": "Show more ({{count}} left)"
+  },
+  "search": {
+    "title": "Search your cards",
+    "found_one": "{{count}} card found",
+    "found_other": "{{count}} cards found",
+    "none": "No cards match. Check the spelling, or try fewer words."
   },
   "review": {
     "start": "Review",

@@ -2,6 +2,7 @@ import { getRouteApi, Link, useNavigate } from '@tanstack/react-router'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useDeferredValue, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { plainText } from '../../shared/cardText'
 import { cardKey, MAX_IMPORT_LENGTH, parseCards } from '../../shared/import'
 import { PromptBuilder } from '../components/PromptBuilder'
 import { useSave } from '../components/hooks'
@@ -155,7 +156,7 @@ export function ImportPage() {
                 </div>
                 <button
                   className={quiet}
-                  aria-label={t('import.removeLabel', { front: c.front })}
+                  aria-label={t('import.removeLabel', { front: plainText(c.front) })}
                   onClick={() => setRemoved(new Set(removed).add(cardKey(c)))}
                 >
                   {t('import.remove')}

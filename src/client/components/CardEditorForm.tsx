@@ -61,6 +61,7 @@ export function CardEditorForm(props: CardEditorFormProps) {
           />
         </div>
       ))}
+      <p className="text-sm text-muted">{t('card.formatHelp')}</p>
       <div className="flex flex-wrap gap-2">
         <button className={secondary} disabled={busy || !parsed.success}>
           {props.submitLabel}

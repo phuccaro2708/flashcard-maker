@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { plainText } from './cardText'
 import { BLANK } from './cloze'
 
 // Read aloud. Only voices with localService = true are used, meaning voices that run on the device: card content
@@ -43,7 +44,7 @@ export function pickVoice<T extends VoiceInfo>(voices: T[], lang: string | undef
 
 /** The text to read. The blank of a fill-in-the-blank card is read as a pause; the answer is never read. */
 export function speakableText(text: string): string {
-  return text.replaceAll(BLANK, ' … ').replace(/\s+/g, ' ').trim()
+  return plainText(text).replaceAll(BLANK, ' … ').replace(/\s+/g, ' ').trim()
 }
 
 /** Reading languages for the two sides of a deck, stored on the device (localStorage), not synced. */
