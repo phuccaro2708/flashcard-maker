@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-import { createDeck, expectNoSidewaysScroll } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { createDeck, expectNoSidewaysScroll, test } from './helpers'
 
 /** Makes the PDF with the test browser itself, so no sample file needs to be kept in the repo. */
 async function makePdf(page: Page, html: string): Promise<Buffer> {

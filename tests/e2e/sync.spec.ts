@@ -1,5 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
-import { addCard, confirmIn, createDeck, readStore } from './helpers'
+import { expect, type APIRequestContext, type Page } from '@playwright/test'
+import { addCard, confirmIn, createDeck, readStore, test } from './helpers'
 
 // Sync with an account. Needs the fake sign-in, as auth.spec.ts does. The local D1 keeps data between runs,
 // so each test only checks decks with its own names, and deletes those decks afterwards so the data does not grow.
@@ -183,7 +183,7 @@ test('a refused batch still saves the schedule, so the next download does not un
   await expect(row).toContainText('1 card · 0 to review')
 })
 
-test('a second device sees decks and reviews after opening the app', async ({ page, browser }) => {
+test('a second device sees decks and reviews after opening the app', async ({ page, newContext }) => {
   await signIn(page.request)
   const name = unique('Two devices')
   await createDeckSignedIn(page, name)
@@ -191,7 +191,7 @@ test('a second device sees decks and reviews after opening the app', async ({ pa
   // Changes are collected and sent after about 1 second.
   await expect.poll(async () => (await serverDeck(page.request, name)).cards.length).toBe(1)
 
-  const other = await browser.newContext()
+  const other = await newContext()
   const second = await other.newPage()
   await signIn(second.request)
   await openSignedIn(second)

@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
-import { addCard, createDeck } from './helpers'
+import { expect } from '@playwright/test'
+import { addCard, createDeck, test } from './helpers'
 
 // Regression tests for small interface bugs.
 

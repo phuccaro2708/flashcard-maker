@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-import { addCard, createDeck, expectNoSidewaysScroll, readStore } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { addCard, createDeck, expectNoSidewaysScroll, readStore, test } from './helpers'
 
 // Free practice options: swapped sides and only often-forgotten cards. The review schedule must not change.
 

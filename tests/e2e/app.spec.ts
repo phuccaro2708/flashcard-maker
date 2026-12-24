@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { test } from './helpers'
 
 test('home page shows the promise and fits the screen', async ({ page }) => {
   const errors: string[] = []

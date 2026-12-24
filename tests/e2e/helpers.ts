@@ -1,4 +1,38 @@
-import { expect, type Page } from '@playwright/test'
+import { expect, test as base, type BrowserContext, type Page } from '@playwright/test'
+
+/** Collects everything the Content-Security-Policy blocks on the pages of a context. */
+export async function watchPolicy(context: BrowserContext): Promise<string[]> {
+  const violations: string[] = []
+  await context.exposeBinding('reportViolation', (_, violation: string) => void violations.push(violation))
+  await context.addInitScript(() => {
+    document.addEventListener('securitypolicyviolation', (e) => {
+      const { reportViolation } = window as unknown as { reportViolation: (violation: string) => void }
+      reportViolation(`${e.effectiveDirective} blocked ${e.blockedURI} in ${e.sourceFile}:${e.lineNumber}`)
+    })
+  })
+  return violations
+}
+
+/** Playwright's test, which also fails when a page breaks the Content-Security-Policy. `newContext` opens a second device. */
+export const test = base.extend<{ newContext: () => Promise<BrowserContext> }>({
+  context: async ({ context }, use) => {
+    const violations = await watchPolicy(context)
+    await use(context)
+    expect(violations).toEqual([])
+  },
+  newContext: async ({ browser }, use) => {
+    const opened: { context: BrowserContext; violations: string[] }[] = []
+    await use(async () => {
+      const context = await browser.newContext()
+      opened.push({ context, violations: await watchPolicy(context) })
+      return context
+    })
+    for (const { context, violations } of opened) {
+      await context.close()
+      expect(violations).toEqual([])
+    }
+  },
+})
 
 export async function createDeck(page: Page, name: string) {
   await page.goto('/')

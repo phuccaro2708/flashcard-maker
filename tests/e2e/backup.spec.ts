@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
-import { expect, test, type Page } from '@playwright/test'
-import { addCard, confirmIn, createDeck, expectNoSidewaysScroll, readStore } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { addCard, confirmIn, createDeck, expectNoSidewaysScroll, readStore, test } from './helpers'
 
 const STORES = ['decks', 'cards', 'cardStates', 'reviews']
 
@@ -35,7 +35,7 @@ async function studyOneCard(page: Page) {
   await expect(page.getByRole('heading', { name: 'Nice work!' })).toBeVisible()
 }
 
-test('a backup restores the same cards and schedule in another browser', async ({ page, browser }) => {
+test('a backup restores the same cards and schedule in another browser', async ({ page, newContext }) => {
   await createDeck(page, 'Tiếng Việt')
   await addCard(page, 'bàn', 'table')
   await studyOneCard(page)
@@ -43,7 +43,7 @@ test('a backup restores the same cards and schedule in another browser', async (
   expect(original.map((rows) => rows.length)).toEqual([1, 1, 1, 1])
   const file = await downloadBackup(page)
 
-  const context = await browser.newContext()
+  const context = await newContext()
   const other = await context.newPage()
   await openBackup(other)
   await chooseFile(other, file)

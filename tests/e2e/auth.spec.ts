@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
+import { test } from './helpers'
 
 // playwright.config.ts supplies fake secrets and applies the local D1 migrations. A `.dev.vars` file, if there is
 // one, is used instead: it then needs AUTH_DEV_LOGIN=1 and owner@example.com in ALLOWED_EMAILS.

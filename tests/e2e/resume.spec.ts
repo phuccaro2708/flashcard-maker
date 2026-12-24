@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-import { addCard, confirmIn, createDeck, readStore } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { addCard, confirmIn, createDeck, readStore, test } from './helpers'
 
 // Resuming an unfinished practice round. The unfinished round is in the IndexedDB meta store, key `practice:<deckId>`.
 

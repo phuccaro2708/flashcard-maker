@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-import { createDeck, expectNoSidewaysScroll } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { createDeck, expectNoSidewaysScroll, test } from './helpers'
 
 // Making cards with the app's AI. Every /api/ai/* route is intercepted and answered with fakes: e2e never calls real AI.
 
