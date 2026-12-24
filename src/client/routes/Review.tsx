@@ -542,7 +542,7 @@ function SessionView(props: {
           ))}
 
         {question.mode === 'choice' && !outcome && (
-          <ol className="grid gap-2">
+          <ol className="grid grid-cols-1 gap-2">
             {question.options.map((option, i) => (
               <li key={option}>
                 <button
@@ -736,7 +736,7 @@ function SessionSummary({
       {missed.length > 0 && (
         <section className="mt-8">
           <h2 className="text-xl font-bold">{t('review.missed')}</h2>
-          <ul className="mt-3 grid gap-2">
+          <ul className="mt-3 grid grid-cols-1 gap-2">
             {missed.map((c) => (
               <li key={c.id} className={panel}>
                 <CardText front={c.front} back={c.back} />

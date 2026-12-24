@@ -43,7 +43,7 @@
     "cloze": "Fill in the blank",
     "sentence": "Sentence",
     "clozeHelp": "Select the words to hide, then press the button. You can also type the braces yourself, like this: {{example}} Each hidden part becomes a card.",
-    "formatHelp": "You can write **bold**, *italic* and `code`.",
+    "formatHelp": "You can write **bold**, *italic*, `code` and math in LaTeX, like \\(x^2\\) or $$x^2$$.",
     "hideWords": "Hide selected words",
     "duplicate": "This card is already in the deck.",
     "tooLong": "This sentence is too long for a card. Shorten it, then try again.",

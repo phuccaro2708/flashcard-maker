@@ -1,5 +1,6 @@
 import { Fragment, useMemo } from 'react'
 import { parseCardText, type CardNode } from '../../shared/cardText'
+import { MathText } from './MathText'
 
 /**
  * The formatted text of one side of a card. It builds React elements, never HTML from a string, so nothing in a card
@@ -30,6 +31,9 @@ function Nodes({ nodes }: { nodes: CardNode[] }) {
             <Nodes nodes={node.children} />
           </em>
         )
+      case 'math':
+      case 'mathBlock':
+        return <MathText key={i} text={node.text} source={node.source} block={node.kind === 'mathBlock'} />
       case 'code':
         return (
           <code key={i} className={`${code} px-1`}>

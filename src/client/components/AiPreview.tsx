@@ -52,7 +52,7 @@ export function AiPreview(props: {
       </button>
       <SaveError show={failed} />
 
-      <ul className="mt-4 grid gap-2">
+      <ul className="mt-4 grid grid-cols-1 gap-2">
         {cards.map((card) => (
           <li key={card.id} className={panel}>
             {editing === card.id ? (
