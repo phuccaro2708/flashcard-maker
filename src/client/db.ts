@@ -167,14 +167,28 @@ async function addToBatch(review: SyncReview, state: CardState | undefined): Pro
   return batch
 }
 
-export async function createDeck(name: string): Promise<string> {
+/**
+ * Creates a deck, with its cards if any, all or nothing. Every id is new: the server refuses an id that belongs to
+ * another user, so a deck that came from elsewhere must not bring its own.
+ */
+export async function createDeck(name: string, inputs: CardInput[] = []): Promise<string> {
   // Ask the browser not to evict data when space is low. The app still works if refused.
   void navigator.storage?.persist?.().catch(() => false)
   const now = Date.now()
   const id = newId()
-  await db.transaction('rw', db.decks, db.changes, async () => {
+  // Add the index to createdAt to keep the order.
+  const cards: Card[] = inputs.map((input, i) => ({
+    ...cardInputSchema.parse(input),
+    id: newId(),
+    deckId: id,
+    createdAt: now + i,
+    updatedAt: now,
+  }))
+  await db.transaction('rw', db.decks, db.cards, db.changes, async () => {
     await db.decks.add({ id, name: deckNameSchema.parse(name), createdAt: now, updatedAt: now })
     await markChanged('deck', id)
+    await db.cards.bulkAdd(cards)
+    for (const card of cards) await markChanged('card', card.id)
   })
   notify('change')
   return id

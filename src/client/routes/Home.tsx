@@ -10,6 +10,7 @@ import { ProgressSummary } from '../components/Progress'
 import { field, panel, primary, quiet } from '../components/styles'
 import { Loading, Page, SaveError } from '../components/ui'
 import { createDeck, db } from '../db'
+import { SAMPLE_DECK } from '../sampleDeck'
 
 export function Home() {
   const { t } = useTranslation()
@@ -29,8 +30,11 @@ export function Home() {
       <Page>
         <h1 className="mt-12 text-4xl font-bold text-balance">{t('home.title')}</h1>
         <p className="mt-4 text-xl text-muted">{t('home.subtitle')}</p>
-        <NewDeck />
-        <BackupLink />
+        <SampleDeck />
+        {/* The same key in both layouts keeps a name being typed when the first decks arrive from a sync. */}
+        <NewDeck key="new-deck" />
+        <p className="mt-8 text-muted">{t('home.storage')}</p>
+        <FooterLinks />
         <AccountSection />
       </Page>
     )
@@ -80,21 +84,48 @@ export function Home() {
           )
         })}
       </ul>
-      <NewDeck />
-      <BackupLink />
+      <NewDeck key="new-deck" />
+      <FooterLinks />
       <AccountSection />
     </Page>
   )
 }
 
-function BackupLink() {
+function FooterLinks() {
   const { t } = useTranslation()
   return (
-    <p className="mt-8">
-      <Link to="/backup" className={`${quiet} -ml-3`}>
+    <p className="mt-8 -ml-3 flex flex-wrap gap-x-4">
+      <Link to="/backup" className={quiet}>
         {t('backup.open')}
       </Link>
+      <Link to="/privacy" className={quiet}>
+        {t('privacy.title')}
+      </Link>
     </p>
+  )
+}
+
+/** Lets a visitor start studying without typing anything. */
+function SampleDeck() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { busy, failed, save } = useSave()
+  return (
+    <div className="mt-8">
+      <button
+        className={primary}
+        disabled={busy}
+        onClick={() =>
+          void save(async () => {
+            const deckId = await createDeck(SAMPLE_DECK.name, SAMPLE_DECK.cards)
+            await navigate({ to: '/decks/$deckId', params: { deckId } })
+          })
+        }
+      >
+        {t('home.sample')}
+      </button>
+      <SaveError show={failed} />
+    </div>
   )
 }
 
