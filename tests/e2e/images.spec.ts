@@ -1,6 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { jpegSize } from '../../src/shared/aiImages'
-import { createDeck, expectNoSidewaysScroll } from './helpers'
+import { createDeck, expectNoSidewaysScroll, test } from './helpers'
 
 // Reading text from images and scanned PDF pages. Every /api/ai/* route is intercepted and answered with fakes.
 
@@ -44,13 +44,47 @@ async function png(page: Page, width: number, height: number, name = 'a.png') {
 }
 
 /** A one-page PDF with only a rectangle and no text: like a scanned page. */
-function scannedPdf(): Buffer {
+const scannedPdf = () =>
+  onePagePdf('', ['<< /Length 20 >>\nstream\n50 50 200 300 re f\n\nendstream'])
+
+/** A 16 x 16 dark red image in JPEG 2000, a format many scanners use. pdf.js decodes it with WebAssembly. */
+const RED_JPEG_2000 =
+  'AAAADGpQICANCocKAAAAFGZ0eXBqcDIgAAAAAGpwMiAAAAAtanAyaAAAABZpaGRyAAAAEAAAABAAAwcHAAAAAAAPY29scgEAAAAAABAAAACranAyY/9P/1EALwAAAAAAEAAAABAAAAAAAAAAAAAAABAAAAAQAAAAAAAAAAAAAwcBAQcBAQcBAf9SAAwAAAABAAQEBAAB/1wAEEBASEhQSEhQSEhQSEhQ/2QAJQABQ3JlYXRlZCBieSBPcGVuSlBFRyB2ZXJzaW9uIDIuNS40/5AACgAAAAAAJwAB/5PPtAgET9+ACAffgAgHgICAgICAgICAgICA/9k='
+
+/** A one-page PDF filled by that image. */
+function jpeg2000Pdf(): Buffer {
+  const image = `${Buffer.from(RED_JPEG_2000, 'base64').toString('hex')}>`
+  const draw = '300 0 0 400 0 0 cm /Im Do'
+  return onePagePdf('/Resources << /XObject << /Im 5 0 R >> >>', [
+    `<< /Length ${draw.length} >>\nstream\n${draw}\nendstream`,
+    `<< /Type /XObject /Subtype /Image /Width 16 /Height 16 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter [/ASCIIHexDecode /JPXDecode] /Length ${image.length} >>\nstream\n${image}\nendstream`,
+  ])
+}
+
+/** Red, green, blue and alpha in the middle of an image. */
+function middlePixel(page: Page, url: string) {
+  return page.evaluate(async (src) => {
+    const image = new Image()
+    image.src = src
+    await image.decode()
+    const canvas = document.createElement('canvas')
+    canvas.width = image.width
+    canvas.height = image.height
+    const context = canvas.getContext('2d')!
+    context.drawImage(image, 0, 0)
+    return [...context.getImageData(image.width / 2, image.height / 2, 1, 1).data]
+  }, url)
+}
+
+/** contents: object 4 is what the page draws; the objects after it are whatever pageExtras refers to. */
+function onePagePdf(pageExtras: string, contents: string[]): Buffer {
   const objects = [
     '<< /Type /Catalog /Pages 2 0 R >>',
     '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] /Contents 4 0 R >>',
-    '<< /Length 20 >>\nstream\n50 50 200 300 re f\n\nendstream',
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 400] /Contents 4 0 R ${pageExtras} >>`,
+    ...contents,
   ]
+  const size = objects.length + 1
   let body = '%PDF-1.4\n'
   const offsets = objects.map((object, i) => {
     const offset = body.length
@@ -58,8 +92,8 @@ function scannedPdf(): Buffer {
     return offset
   })
   const xref = body.length
-  body += `xref\n0 5\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`
-  body += `trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`
+  body += `xref\n0 ${size}\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}`
+  body += `trailer\n<< /Size ${size} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`
   return Buffer.from(body)
 }
 
@@ -158,4 +192,27 @@ test('a scanned PDF page is sent as an image', async ({ page }) => {
   await page.getByRole('button', { name: 'Read page 1 as an image' }).click()
   await expect(notes(page)).toHaveValue('Cells are alive.')
   expect(jpegSize(sent[0]!.image)).toEqual({ width: 900, height: 1200 })
+})
+
+test('a page scanned as JPEG 2000 is decoded with WebAssembly', async ({ page, context }) => {
+  const decoders: string[] = []
+  context.on('requestfinished', (request) => {
+    const file = request.url().split('/pdfjs/wasm/')[1]
+    if (file) decoders.push(file)
+  })
+  const sent = await fakeAi(page, () => textReply('Cells are alive.'))
+  await openImport(page)
+  await page
+    .getByLabel('Or read text from a PDF')
+    .setInputFiles({ name: 'scan.pdf', mimeType: 'application/pdf', buffer: jpeg2000Pdf() })
+  await page.getByRole('button', { name: 'Read pages' }).click()
+  await page.getByRole('button', { name: 'Read page 1 as an image' }).click()
+  await expect(notes(page)).toHaveValue('Cells are alive.')
+
+  const [red, green, blue] = await middlePixel(page, sent[0]!.image)
+  expect(red).toBeGreaterThan(150)
+  expect(green).toBeLessThan(60)
+  expect(blue).toBeLessThan(60)
+  // Without openjpeg_nowasm_fallback.js, the slow script pdf.js turns to when WebAssembly is blocked.
+  expect(decoders).toEqual(['openjpeg.wasm'])
 })

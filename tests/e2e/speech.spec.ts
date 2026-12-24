@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-import { addCard, createDeck } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { addCard, createDeck, test } from './helpers'
 
 // Read aloud with fake voices: Playwright's browsers have no voices that are stable across machines.
 

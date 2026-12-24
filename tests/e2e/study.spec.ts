@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
-import { addCard, confirmIn, createDeck, expectNoSidewaysScroll, readStore } from './helpers'
+import { expect } from '@playwright/test'
+import { addCard, confirmIn, createDeck, expectNoSidewaysScroll, readStore, test } from './helpers'
 
 test('decks and cards can be created, edited and deleted, and survive a reload', async ({ page }) => {
   await createDeck(page, 'Tiếng Việt')

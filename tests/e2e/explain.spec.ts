@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-import { addCard, createDeck, expectNoSidewaysScroll } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { addCard, createDeck, expectNoSidewaysScroll, test } from './helpers'
 
 // AI explanation after a wrong answer. The /api/ai/* routes are intercepted and answered with fakes: e2e never calls real AI.
 

@@ -7,7 +7,24 @@ import app from './index'
 
 afterEach(() => vi.restoreAllMocks())
 
+function expectSecurityHeaders(res: Response) {
+  expect(res.headers.get('content-security-policy')).toBe("default-src 'none'; frame-ancestors 'none'")
+  expect(res.headers.get('x-content-type-options')).toBe('nosniff')
+}
+
 describe('API', () => {
+  it.each<[number, string, RequestInit]>([
+    [200, '/api/health', {}],
+    [200, '/api/auth/get-session', {}],
+    [401, '/api/me', {}],
+    [403, '/api/sync/push', { method: 'POST', headers: { origin: 'http://evil.example' } }],
+    [404, '/api/nope', {}],
+  ])('sends the security headers with a %i from %s', async (status, path, init) => {
+    const res = await app.request(`http://localhost${path}`, init, env)
+    expect(res.status).toBe(status)
+    expectSecurityHeaders(res)
+  })
+
   it('reports healthy when D1 answers', async () => {
     const res = await exports.default.fetch('https://example.com/api/health')
     expect(res.status).toBe(200)
@@ -44,6 +61,7 @@ describe('API', () => {
     const res = await app.request('/api/health', {}, brokenEnv)
 
     expect(res.status).toBe(500)
+    expectSecurityHeaders(res)
     expect(await res.json()).toEqual({ error: 'internal_error' })
     expect(log).toHaveBeenCalledWith('Unhandled error:', 'D1 is down')
     expect(JSON.stringify(log.mock.calls)).not.toContain('private note')

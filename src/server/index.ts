@@ -9,6 +9,13 @@ import { sync } from './routes/sync'
 
 const app = new Hono<AppEnv>().basePath('/api')
 
+/** Security headers for the API; `public/_headers` covers only the static files. Registered first, so every route gets them. */
+app.use('*', async (c, next) => {
+  await next()
+  c.header('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'")
+  c.header('X-Content-Type-Options', 'nosniff')
+})
+
 app.get('/health', async (c) => {
   await drizzle(c.env.DB).run(sql`select 1`)
   return c.json<Health>({ status: 'ok' })

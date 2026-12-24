@@ -1,5 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
-import { addCard, createDeck, expectNoSidewaysScroll, readStore } from './helpers'
+import { expect, type Page } from '@playwright/test'
+import { addCard, createDeck, expectNoSidewaysScroll, readStore, test } from './helpers'
 
 async function importCards(page: Page, text: string, count: number) {
   await page.getByRole('link', { name: 'Import cards' }).click()
