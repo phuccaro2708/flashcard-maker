@@ -14,7 +14,10 @@ updates:
     # Pinned on purpose. TypeScript 6.0: typescript-eslint did not support version 7 when this was set.
     # @cloudflare/vite-plugin 1.72: version 2 drops wrangler.jsonc and needs Node 24.22 or later to migrate.
     # Patch releases are still offered.
+    # @types/node follows the Node version the project runs on (24), so only its major version is held back.
     ignore:
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
       - dependency-name: typescript
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: '@cloudflare/vite-plugin'
