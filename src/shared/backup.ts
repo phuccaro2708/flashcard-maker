@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import { cardInputSchema, cardSourceSchema, deckNameSchema } from './cards'
+import { BACKUP_FORMAT, DECK_FORMAT } from './fileFormats'
 import { QUESTION_MODES } from './question'
 
-const FORMAT = 'flashcards-backup'
 /** Version 2 added the source of a card. Version 1 files are still read; an older app refuses version 2 with a clear message. */
 const VERSION = 2
 /** About 200 bytes per review, so enough for nearly a million reviews. */
@@ -46,7 +46,7 @@ const unique = (ids: string[]) => new Set(ids).size === ids.length
 
 const backupSchema = z
   .object({
-    format: z.literal(FORMAT),
+    format: z.literal(BACKUP_FORMAT),
     version: z.union([z.literal(1), z.literal(VERSION)]),
     exportedAt: time,
     decks: z.array(deck),
@@ -73,12 +73,12 @@ export type Backup = z.infer<typeof backupSchema>
 export type BackupData = Pick<Backup, 'decks' | 'cards' | 'cardStates' | 'reviews'>
 export type Review = BackupData['reviews'][number]
 
-export type ParsedBackup = { ok: true; backup: Backup } | { ok: false; reason: 'invalid' | 'newer' }
+export type ParsedBackup = { ok: true; backup: Backup } | { ok: false; reason: 'invalid' | 'newer' | 'deck' }
 
 export function serializeBackup(data: BackupData, exportedAt: number): string {
   const { decks, cards, cardStates, reviews } = data
   return JSON.stringify({
-    format: FORMAT,
+    format: BACKUP_FORMAT,
     version: VERSION,
     exportedAt,
     decks,
@@ -95,8 +95,9 @@ export function parseBackup(text: string): ParsedBackup {
   } catch {
     return { ok: false, reason: 'invalid' }
   }
-  const header = z.object({ format: z.literal(FORMAT), version: z.number() }).safeParse(json)
-  if (header.success && header.data.version > VERSION) return { ok: false, reason: 'newer' }
+  const header = z.object({ format: z.string(), version: z.number() }).safeParse(json)
+  if (header.data?.format === DECK_FORMAT) return { ok: false, reason: 'deck' }
+  if (header.data?.format === BACKUP_FORMAT && header.data.version > VERSION) return { ok: false, reason: 'newer' }
   const result = backupSchema.safeParse(json)
   return result.success ? { ok: true, backup: result.data } : { ok: false, reason: 'invalid' }
 }
