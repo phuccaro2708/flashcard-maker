@@ -1,9 +1,10 @@
 import { z } from 'zod'
-import { cardInputSchema, deckNameSchema } from './cards'
+import { cardInputSchema, cardSourceSchema, deckNameSchema } from './cards'
 import { QUESTION_MODES } from './question'
 
 const FORMAT = 'flashcards-backup'
-const VERSION = 1
+/** Version 2 added the source of a card. Version 1 files are still read; an older app refuses version 2 with a clear message. */
+const VERSION = 2
 /** About 200 bytes per review, so enough for nearly a million reviews. */
 export const MAX_BACKUP_BYTES = 200_000_000
 
@@ -14,7 +15,7 @@ const count = z.number().int().min(0)
 
 const deck = z.object({ id, name: deckNameSchema, createdAt: time, updatedAt: time })
 
-const card = cardInputSchema.extend({ id, deckId: id, createdAt: time, updatedAt: time })
+const card = cardInputSchema.extend({ id, deckId: id, createdAt: time, updatedAt: time, ...cardSourceSchema.shape })
 
 const cardState = z.object({
   cardId: id,
@@ -46,7 +47,7 @@ const unique = (ids: string[]) => new Set(ids).size === ids.length
 const backupSchema = z
   .object({
     format: z.literal(FORMAT),
-    version: z.literal(VERSION),
+    version: z.union([z.literal(1), z.literal(VERSION)]),
     exportedAt: time,
     decks: z.array(deck),
     cards: z.array(card),

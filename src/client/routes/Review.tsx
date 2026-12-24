@@ -21,6 +21,7 @@ import {
 } from '../../shared/schedule'
 import { fetchAiPercentLeft } from '../ai'
 import { Explain } from '../components/Explain'
+import { SourceQuote } from '../components/SourceQuote'
 import { SpeakButton } from '../components/SpeakButton'
 import { stopSpeaking, useDeckVoice, useStopSpeakingWhenHidden, useVoice } from '../speech'
 import { useSave } from '../components/hooks'
@@ -359,7 +360,7 @@ function SessionView(props: {
       const checkbox = target instanceof HTMLInputElement && target.type === 'checkbox'
       if (checkbox ? e.key === ' ' : target?.closest('input, select, textarea')) return
 
-      if ((e.key === ' ' || e.key === 'Enter') && !target?.closest('a, button')) {
+      if ((e.key === ' ' || e.key === 'Enter') && !target?.closest('a, button, summary')) {
         e.preventDefault()
         if (question.mode === 'flip') reveal()
         else if (outcome) void grade(autoRating)
@@ -501,6 +502,8 @@ function SessionView(props: {
         </div>
         {/* The back can be read aloud only after flipping or answering. */}
         {outcome && <SpeakButton text={shown.back} voice={backVoice} side="back" />}
+        {/* Never before the answer: the passage gives it away. */}
+        {outcome && <SourceQuote key={answers} {...card} />}
       </section>
       {/* Flip cards have no wrong answer here; their explanations are in the missed list at the session end. */}
       {canExplain && outcome?.result === 'wrong' && <Explain key={answers} card={card} />}
@@ -735,6 +738,7 @@ function SessionSummary({
             {missed.map((c) => (
               <li key={c.id} className={panel}>
                 <CardText front={c.front} back={c.back} />
+                <SourceQuote {...c} />
                 {canExplain && <Explain card={c} />}
               </li>
             ))}

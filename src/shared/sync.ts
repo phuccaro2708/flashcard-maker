@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { cardInputSchema, deckNameSchema } from './cards'
+import { cardInputSchema, cardSourceSchema, deckNameSchema, type Card } from './cards'
 import { QUESTION_MODES } from './question'
 
 // Sync contract between the browser and the Worker, plus the XP, local day and streak calculations.
@@ -25,7 +25,7 @@ const count = z.number().int().min(0).max(1_000_000)
 const localDaySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
 
 const syncDeckSchema = z.object({ id, name: deckNameSchema, createdAt: time, updatedAt: time })
-const syncCardSchema = cardInputSchema.extend({ id, deckId: id, createdAt: time, updatedAt: time })
+const syncCardSchema = cardInputSchema.extend({ id, deckId: id, createdAt: time, updatedAt: time, ...cardSourceSchema.shape })
 export const syncCardStateSchema = z.object({
   cardId: id,
   due: time,
@@ -97,6 +97,12 @@ export type ReviewBatch = z.infer<typeof reviewBatchSchema>
 export type BatchResult = z.infer<typeof batchResultSchema>
 export type Snapshot = z.infer<typeof snapshotSchema>
 export type DayStat = Snapshot['days'][number]
+
+/** The fields of a stored card that are sent to the server. An absent source stays absent, so the server keeps its own. */
+export function toSyncCard(card: Card): Card {
+  const { id, deckId, front, back, createdAt, updatedAt, sourceQuote, sourceStatus } = card
+  return { id, deckId, front, back, createdAt, updatedAt, sourceQuote, sourceStatus }
+}
 
 /** Removes deckId (used only for the local IndexedDB index) before sending to the server. */
 export function withoutDeck<T extends { deckId?: string }>(row: T): Omit<T, 'deckId'> {

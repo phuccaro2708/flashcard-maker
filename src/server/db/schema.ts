@@ -1,4 +1,5 @@
 import { foreignKey, integer, primaryKey, real, sqliteTable, text, uniqueIndex, index } from 'drizzle-orm/sqlite-core'
+import type { SourceStatus } from '../../shared/cards'
 
 // Learning tables. Must match migrations/0001_learning.sql and 0003_learning_user_fk.sql;
 // the repo tests run through both, so a mismatch is an error.
@@ -34,7 +35,7 @@ export const deck = sqliteTable(
   ],
 )
 
-/** A fill-in-the-blank card is stored as an ordinary card, so there is no card type column. The source quote exists only in the preview step. */
+/** A fill-in-the-blank card is stored as an ordinary card, so there is no card type column. The source columns come from 0007_source_quote.sql. */
 export const card = sqliteTable(
   'card',
   {
@@ -46,6 +47,8 @@ export const card = sqliteTable(
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
+    sourceQuote: text('source_quote'),
+    sourceStatus: text('source_status').$type<SourceStatus>(),
   },
   (t) => [
     foreignKey({ columns: [t.deckId, t.userId], foreignColumns: [deck.id, deck.userId] }).onDelete('cascade'),

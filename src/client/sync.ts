@@ -11,6 +11,7 @@ import {
   sameRow,
   snapshotSchema,
   syncCardStateSchema,
+  toSyncCard,
   withoutDeck,
   type Deletion,
   type PushBody,
@@ -143,15 +144,7 @@ async function firstUpload(email: string): Promise<void> {
   const [decks, cards, states] = await Promise.all([db.decks.toArray(), db.cards.toArray(), db.cardStates.toArray()])
   for (let i = 0; i < decks.length; i += MAX_PUSH_ROWS) await push({ decks: decks.slice(i, i + MAX_PUSH_ROWS) })
   for (let i = 0; i < cards.length; i += MAX_PUSH_ROWS) {
-    const slice = cards.slice(i, i + MAX_PUSH_ROWS).map(({ id, deckId, front, back, createdAt, updatedAt }) => ({
-      id,
-      deckId,
-      front,
-      back,
-      createdAt,
-      updatedAt,
-    }))
-    await push({ cards: slice })
+    await push({ cards: cards.slice(i, i + MAX_PUSH_ROWS).map(toSyncCard) })
   }
   const validCardStates = validStates(states)
   for (let i = 0; i < validCardStates.length; i += MAX_PUSH_ROWS) {
@@ -223,9 +216,7 @@ async function pushChanges(): Promise<void> {
     const cardIds = slice.filter((c) => c.kind === 'card' && c.deletedAt === undefined).map((c) => c.id)
     const stateIds = slice.filter((c) => c.kind === 'cardState').map((c) => c.id)
     const decks = (await db.decks.bulkGet(deckIds)).filter((d) => d !== undefined)
-    const cards = (await db.cards.bulkGet(cardIds))
-      .filter((c) => c !== undefined)
-      .map(({ id, deckId, front, back, createdAt, updatedAt }) => ({ id, deckId, front, back, createdAt, updatedAt }))
+    const cards = (await db.cards.bulkGet(cardIds)).filter((c) => c !== undefined).map(toSyncCard)
     const cardStates = validStates((await db.cardStates.bulkGet(stateIds)).filter((s) => s !== undefined))
     await push({ decks, cards, cardStates, deletions })
     await forgetSent(slice)

@@ -62,7 +62,13 @@ describe('backup', () => {
   })
 
   it('explains when the file comes from a newer version', () => {
-    const text = serializeBackup(sample(), now).replace('"version":1', '"version":2')
+    const text = serializeBackup(sample(), now).replace('"version":2', '"version":3')
     expect(parseBackup(text)).toEqual({ ok: false, reason: 'newer' })
+  })
+
+  it('keeps the source of a card', () => {
+    const data = sample()
+    Object.assign(data.cards[0]!, { sourceQuote: 'The passage.', sourceStatus: 'edited' })
+    expect(parseBackup(serializeBackup(data, now))).toMatchObject({ ok: true, backup: { version: 2, cards: data.cards } })
   })
 })

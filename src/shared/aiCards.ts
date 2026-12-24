@@ -1,10 +1,9 @@
 import { z } from 'zod'
-import { cardInputSchema } from './cards'
+import { cardInputSchema, MAX_QUOTE_LENGTH } from './cards'
 
 export const MAX_AI_CARDS = 30
 export const MAX_AI_TEXT = 40_000
 export const MAX_AI_IMAGES = 5
-const MAX_QUOTE_LENGTH = 1000
 /** A quote shorter than this almost always matches by chance, so it proves nothing. */
 const MIN_QUOTE_LETTERS = 4
 

@@ -57,7 +57,10 @@ export function PromptBuilder({ deckId, existing }: { deckId: string; existing: 
       const seen = new Set(existing.map(cardKey))
       const fresh = outcome.cards
         .filter((c) => !seen.has(cardKey(c)) && seen.add(cardKey(c)))
-        .map((c) => ({ ...c, id: newId(), fromImage, verified: !fromImage && isQuoteInSource(c.quote, text) }))
+        .map(({ front, back, quote }): PreviewCard => {
+          const sourceStatus = fromImage ? 'from_image' : isQuoteInSource(quote, text) ? 'verified' : 'not_found'
+          return { id: newId(), front, back, sourceQuote: quote, sourceStatus }
+        })
       setAi(fresh.length > 0 ? 'idle' : 'empty')
       // Append after the cards being viewed so a later run keeps the edits. addCards skips duplicates itself.
       setMade((old) => [...old, ...fresh])
