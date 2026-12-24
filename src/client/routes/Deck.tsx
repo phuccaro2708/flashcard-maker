@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MAX_DECK_NAME_LENGTH, MAX_SIDE_LENGTH, type Card, type CardInput, type Deck } from '../../shared/cards'
 import { clozeCards, isInsideHidden } from '../../shared/cloze'
+import { deckFileName, serializeDeck } from '../../shared/deckFile'
 import { isDue } from '../../shared/schedule'
 import { localLanguages } from '../../shared/speech'
 import { CardEditorForm } from '../components/CardEditorForm'
@@ -11,6 +12,7 @@ import { useDeckVoice, useVoices } from '../speech'
 import { useNow, useSave } from '../components/hooks'
 import { danger, field, panel, primary, quiet, secondary } from '../components/styles'
 import { CardText, DeckMissing, Loading, Page, SaveError, useConfirm } from '../components/ui'
+import { downloadJson } from '../download'
 import { addCards, db, deleteCard, deleteDeck, loadDeckCards, renameDeck, updateCard } from '../db'
 
 const PAGE_SIZE = 100
@@ -61,6 +63,8 @@ export function DeckPage() {
           {t('import.open')}
         </Link>
       </div>
+
+      {cards.length > 0 && <SendDeck deck={deck} cards={cards} />}
 
       <ReadAloudSettings key={`voice-${deckId}`} deckId={deckId} />
 
@@ -145,6 +149,28 @@ function ReadAloudSettings({ deckId }: { deckId: string }) {
         )
       })}
     </fieldset>
+  )
+}
+
+/** Saves the deck as a file for someone else. */
+function SendDeck({ deck, cards }: { deck: Deck; cards: Card[] }) {
+  const { t } = useTranslation()
+  const [started, setStarted] = useState(false)
+  return (
+    <div className="mt-2">
+      <button
+        className={`${quiet} -ml-3`}
+        onClick={() => {
+          downloadJson(serializeDeck({ name: deck.name, cards }), deckFileName(deck.name))
+          setStarted(true)
+        }}
+      >
+        {t('deckFile.send')}
+      </button>
+      <p role="status" className="text-sm">
+        {started && t('deckFile.started')}
+      </p>
+    </div>
   )
 }
 

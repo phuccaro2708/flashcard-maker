@@ -182,10 +182,21 @@
     "file": "Backup file",
     "invalid": "This isn't a complete backup file. Nothing was changed.",
     "newer": "This backup comes from a newer version of the app. Reload the page, then try again.",
+    "deck": "This file holds a single deck, not a backup. Add it from the home page.",
     "tooLarge": "This file is too large to be a backup. Nothing was changed.",
     "found": "Saved on {{date}}:",
     "restore": "Restore",
     "done": "Your decks are restored."
+  },
+  "deckFile": {
+    "send": "Send this deck",
+    "started": "Check that the file is in your downloads, then send it to anyone who uses this app. It has the cards, but not your progress or the sources of the cards.",
+    "choose": "Or add a deck someone sent you",
+    "add": "Add this deck",
+    "invalid": "This isn't a complete deck file. Nothing was added.",
+    "newer": "This deck comes from a newer version of the app. Reload the page, then try again.",
+    "backup": "This file is a full backup, not a single deck. Open Back up or restore to use it.",
+    "tooLarge": "This file is too large to be a deck. Nothing was added."
   },
   "prompt": {
     "title": "Make cards with your own AI",

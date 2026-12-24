@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { MAX_DECK_NAME_LENGTH } from '../../shared/cards'
 import { isDue } from '../../shared/schedule'
 import { AccountSection } from '../components/Account'
+import { DeckFileImport } from '../components/DeckFileImport'
 import { useNow, useSave } from '../components/hooks'
 import { ProgressSummary } from '../components/Progress'
 import { field, panel, primary, quiet } from '../components/styles'
@@ -33,6 +34,7 @@ export function Home() {
         <SampleDeck />
         {/* The same key in both layouts keeps a name being typed when the first decks arrive from a sync. */}
         <NewDeck key="new-deck" />
+        <DeckFileImport key="deck-file" />
         <p className="mt-8 text-muted">{t('home.storage')}</p>
         <FooterLinks />
         <AccountSection />
@@ -85,6 +87,7 @@ export function Home() {
         })}
       </ul>
       <NewDeck key="new-deck" />
+      <DeckFileImport key="deck-file" />
       <FooterLinks />
       <AccountSection />
     </Page>

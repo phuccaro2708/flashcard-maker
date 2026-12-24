@@ -7,6 +7,7 @@ import { useSave } from '../components/hooks'
 import { fileInput, panel, primary, quiet } from '../components/styles'
 import { Loading, Page, SaveError } from '../components/ui'
 import { db, exportData, restoreData } from '../db'
+import { downloadJson } from '../download'
 
 export function BackupPage() {
   const { t } = useTranslation()
@@ -37,19 +38,9 @@ function Download({ decks, cards }: { decks: number; cards: number }) {
   async function download() {
     setStarted(false)
     const now = new Date()
-    const url = URL.createObjectURL(
-      new Blob([serializeBackup(await exportData(), now.getTime())], { type: 'application/json' }),
-    )
-    const link = document.createElement('a')
-    link.href = url
     const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, '0'))
-    link.download = `flashcards-backup-${day.join('-')}.json`
-    document.body.append(link)
-    link.click()
-    link.remove()
+    downloadJson(serializeBackup(await exportData(), now.getTime()), `flashcards-backup-${day.join('-')}.json`)
     setStarted(true)
-    // Safari still reads the URL after the click, so do not revoke it right away.
-    setTimeout(() => URL.revokeObjectURL(url), 60_000)
   }
 
   return (
@@ -74,7 +65,7 @@ function Download({ decks, cards }: { decks: number; cards: number }) {
 function Restore() {
   const { t, i18n } = useTranslation()
   const [backup, setBackup] = useState<Backup | null>(null)
-  const [problem, setProblem] = useState<'invalid' | 'newer' | 'tooLarge' | null>(null)
+  const [problem, setProblem] = useState<'invalid' | 'newer' | 'deck' | 'tooLarge' | null>(null)
   const [done, setDone] = useState(false)
   const { busy, failed, save } = useSave()
 
