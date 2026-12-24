@@ -16,7 +16,9 @@
     "newDeck": "New deck",
     "deckPlaceholder": "Biology, chapter 3",
     "create": "Create deck",
-    "reviewDeck": "Review {{name}}"
+    "reviewDeck": "Review {{name}}",
+    "sample": "Try a sample deck",
+    "storage": "Unless you sign in, your cards stay only in this browser. Clearing its data deletes them, and Safari can delete them after 7 days without a visit. Download a backup to keep them safe."
   },
   "deck": {
     "name": "Deck name",
@@ -254,13 +256,27 @@
     "truncated": "Some text was too long to read in full. Check the end of each page.",
     "badImage": "We couldn't open that image. Try a JPEG or PNG file."
   },
+  "privacy": {
+    "title": "Privacy",
+    "intro": "This app has no ads and no trackers. Here is where your data goes.",
+    "deviceTitle": "Without signing in",
+    "device": "Your decks, cards and review history stay in this browser. PDFs are read on your device. If cards are read aloud, a voice on your device does it.",
+    "accountTitle": "If you sign in",
+    "account": "Google shares your name, email address and profile picture link with this copy of the app. The app stores them with your decks, cards, review history and time zone, so your devices stay in sync. For each sign-in it also stores your IP address and browser type. A cookie keeps you signed in.",
+    "aiTitle": "If you use the built-in AI",
+    "ai": "The notes, photos, scanned pages or cards you choose are sent to Cloudflare's AI service. The app doesn't save your notes or photos. It keeps the AI's answer for at least 24 hours in case your connection drops, and removes it the next time someone uses the AI after that. Explanations are saved with their card.",
+    "hostingTitle": "Hosting",
+    "hosting": "Cloudflare runs the servers for this app. Like most hosts, it may log technical details of each visit, such as your IP address and browser type.",
+    "deleteTitle": "Deleting your data",
+    "delete": "Without an account, clear this site's data in your browser. With an account, a card or deck you delete disappears from all your devices, but a hidden copy stays in the database. To erase everything, ask the owner of this copy of the app."
+  },
   "notFound": {
     "title": "We can't find that page.",
     "back": "Go to the home page"
   },
   "account": {
     "title": "Account",
-    "optional": "Signing in is optional. It keeps your decks and progress on all your devices.",
+    "optional": "Signing in is optional, and only for people the owner of this copy of the app has allowed. It keeps your decks and progress on all your devices.",
     "signIn": "Sign in with Google",
     "notConfigured": "Sign-in isn't set up on this server. Your decks and progress stay in this browser.",
     "signOut": "Sign out",

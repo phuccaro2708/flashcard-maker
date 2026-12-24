@@ -5,6 +5,7 @@ import { DeckPage } from './routes/Deck'
 import { Home } from './routes/Home'
 import { ImportPage } from './routes/Import'
 import { NotFound } from './routes/NotFound'
+import { PrivacyPage } from './routes/Privacy'
 import { PracticePage, ReviewPage } from './routes/Review'
 
 const rootRoute = createRootRoute({
@@ -22,6 +23,12 @@ const backupRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/backup',
   component: BackupPage,
+})
+
+const privacyRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/privacy',
+  component: PrivacyPage,
 })
 
 const deckRoute = createRoute({
@@ -49,7 +56,15 @@ const practiceRoute = createRoute({
 })
 
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([homeRoute, backupRoute, deckRoute, importRoute, reviewRoute, practiceRoute]),
+  routeTree: rootRoute.addChildren([
+    homeRoute,
+    backupRoute,
+    privacyRoute,
+    deckRoute,
+    importRoute,
+    reviewRoute,
+    practiceRoute,
+  ]),
   defaultErrorComponent: Failure,
   scrollRestoration: true,
 })
