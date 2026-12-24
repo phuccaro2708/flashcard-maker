@@ -2,6 +2,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useState, type Dispatch, type SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
 import { withText, type CardInput, type SourceStatus } from '../../shared/cards'
+import { plainText } from '../../shared/cardText'
 import { addCards } from '../db'
 import { CardEditorForm } from './CardEditorForm'
 import { useSave } from './hooks'
@@ -73,14 +74,14 @@ export function AiPreview(props: {
                   <button
                     className={quiet}
                     disabled={editing !== null}
-                    aria-label={t('card.editLabel', { front: card.front })}
+                    aria-label={t('card.editLabel', { front: plainText(card.front) })}
                     onClick={() => setEditing(card.id)}
                   >
                     {t('card.edit')}
                   </button>
                   <button
                     className={quiet}
-                    aria-label={t('import.removeLabel', { front: card.front })}
+                    aria-label={t('import.removeLabel', { front: plainText(card.front) })}
                     onClick={() => onChange((all) => all.filter((c) => c.id !== card.id))}
                   >
                     {t('import.remove')}

@@ -1,5 +1,6 @@
 import { normalizeAnswer } from './answer'
 import type { CardInput } from './cards'
+import { plainText } from './cardText'
 import { isCloze } from './cloze'
 import { shuffle } from './schedule'
 
@@ -20,7 +21,8 @@ export function buildQuestion(
   preferred: PreferredMode,
   random: () => number,
 ): Question {
-  const canType = card.back.length <= MAX_TYPED_LENGTH && !card.back.includes('\n')
+  const back = plainText(card.back)
+  const canType = back.length <= MAX_TYPED_LENGTH && !back.includes('\n')
   const options = preferred === 'choice' || preferred === 'mixed' ? buildOptions(card, deck, random) : null
 
   const available: QuestionMode[] = ['flip']

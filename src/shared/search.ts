@@ -1,5 +1,6 @@
 import { withoutMarks } from './answer'
 import type { CardInput } from './cards'
+import { plainText } from './cardText'
 
 // Search over every card on the device. The rule: a card matches when each word of the query is somewhere on either
 // side. Case and Unicode form never matter. A word typed without marks also finds words with them ("ban" finds "bàn",
@@ -22,7 +23,7 @@ const bare = (text: string) => withoutMarks(text).normalize('NFC')
 export function indexCards<T extends CardInput>(cards: T[]): Indexed<T>[] {
   return cards.map((item) => {
     // A word has no line break, so it cannot match across the two sides.
-    const exact = fold(`${item.front}\n${item.back}`)
+    const exact = fold(`${plainText(item.front)}\n${plainText(item.back)}`)
     return { item, exact, plain: bare(exact) }
   })
 }

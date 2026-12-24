@@ -20,6 +20,7 @@ import {
   type RatingName,
 } from '../../shared/schedule'
 import { fetchAiPercentLeft } from '../ai'
+import { CardContent } from '../components/CardContent'
 import { Explain } from '../components/Explain'
 import { SourceQuote } from '../components/SourceQuote'
 import { SpeakButton } from '../components/SpeakButton'
@@ -486,7 +487,7 @@ function SessionView(props: {
         className={`${panel} mt-4 flex min-h-40 flex-col sm:min-h-56 justify-center gap-6 text-center outline-none`}
       >
         <p dir="auto" className="text-[28px] font-bold wrap-anywhere whitespace-pre-wrap">
-          {shown.front}
+          <CardContent text={shown.front} />
         </p>
         <SpeakButton text={shown.front} voice={frontVoice} side="front" />
         {/* This region is always present so screen readers announce the result as soon as it appears. */}
@@ -495,7 +496,7 @@ function SessionView(props: {
             <>
               {outcome.result !== 'revealed' && <Feedback outcome={outcome} showGiven={question.mode === 'type'} />}
               <p dir="auto" className="text-xl wrap-anywhere whitespace-pre-wrap">
-                {shown.back}
+                <CardContent text={shown.back} />
               </p>
             </>
           )}
@@ -552,7 +553,7 @@ function SessionView(props: {
                     {i + 1}
                   </span>
                   <span dir="auto" className="min-w-0 flex-1 wrap-anywhere whitespace-pre-wrap">
-                    {option}
+                    <CardContent text={option} />
                   </span>
                 </button>
               </li>
@@ -604,7 +605,8 @@ function Feedback({ outcome, showGiven }: { outcome: Extract<Outcome, { given: s
       {(wrong || (showGiven && result === 'close')) && given !== '' && (
         <p className="mt-1 text-muted">
           {t('question.youAnswered')}{' '}
-          <bdi className="wrap-anywhere whitespace-pre-wrap">{given}</bdi>
+          {/* A choice is the text of a card; a typed answer is shown exactly as typed. */}
+          <bdi className="wrap-anywhere whitespace-pre-wrap">{showGiven ? given : <CardContent text={given} />}</bdi>
         </p>
       )}
       {wrong && <p className="mt-3 text-sm text-muted">{t('question.rightAnswer')}</p>}
